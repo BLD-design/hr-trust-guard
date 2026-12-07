@@ -3,7 +3,7 @@
 // HR / step-based cadence / GPS pace. Physical buttons and the digital crown are
 // used for navigation: rotate crown (or UP/DOWN keys) to change selection,
 // press crown (or SELECT) to start, BACK returns to the home screen.
-import { createWidget, deleteWidget, widget, prop, align, text_style } from "@zos/ui";
+import { createWidget, deleteWidget, widget, prop, align, text_style, setStatusBarVisible } from "@zos/ui";
 import { px, log } from "@zos/utils";
 import { getDeviceInfo, SCREEN_SHAPE_SQUARE } from "@zos/device";
 import { getText } from "@zos/i18n";
@@ -631,6 +631,11 @@ Page({
     logger.log("mini app onInit");
   },
   build() {
+    try {
+      setStatusBarVisible(false);
+    } catch (e) {
+      /* ignore */
+    }
     createWidget(widget.FILL_RECT, { x: 0, y: 0, w: px(480), h: py(960), color: 0x000000 });
     createWidget(widget.TEXT, {
       x: 0, y: py(18), w: px(480), h: px(32), color: 0xffffff, text_size: px(22),
