@@ -19,10 +19,10 @@ const CFG = {
   PROX_L: 10,
   PACE_SLOW: 330,
   HOLD_S: 10,
-  HOLD_L: 20,
-  LOCK_MIN: 180,
-  RECOVER: 90,
-  COOLDOWN: 180,
+  HOLD_L: 15, // CHECK PULSE -> HR MAY BE WRONG
+  LOCK_MIN: 120, // minimum time the warning stays on
+  RECOVER: 30, // stable recovery needed to clear the warning
+  COOLDOWN: 120, // after clearing, require stronger evidence
   SLOPE_WINDOW: 300,
   SLOPE_MIN: 1.0,
   SPEED_POLL_MS: 5000,
@@ -54,6 +54,7 @@ const state = {
   vb: null,
   ticks: 0,
   demoOn: false,
+  demoVibed: false,
   demoIdx: 0,
 };
 
@@ -131,6 +132,10 @@ function mmss(sec) {
 }
 
 function vibrate(now) {
+  if (state.demoOn) {
+    if (state.demoVibed) return;
+    state.demoVibed = true;
+  }
   if (now - state.lastVibe < 45000) return;
   state.lastVibe = now;
   try {
@@ -187,8 +192,12 @@ function render() {
     setText(ui.delta, "DEMO · REAL RUN REPLAY");
     setColor(ui.delta, 0x66ccff);
   } else {
-    setText(ui.delta, "Δ " + (state.hr > 0 && state.cad > 0 ? Math.round(state.hr - state.cad) : "--") + "   pace " + paceTxt);
-    setColor(ui.delta, 0x777777);
+    if (state.phase === "SUSPECT") {
+      setText(ui.delta, "HR tracks cadence · pace " + paceTxt);
+    } else {
+      setText(ui.delta, "pace " + paceTxt);
+    }
+    setColor(ui.delta, 0xaaaaaa);
   }
   setText(
     ui.reliability,
@@ -312,6 +321,7 @@ function tick() {
     // Enter demo when opened outside a workout: heart rate present, no cadence data.
     if (state.realCad === 0 && state.ticks >= CFG.DEMO_STANDBY_TICKS) {
       state.demoOn = true;
+      state.demoVibed = false;
       state.demoIdx = demoStartIndex();
       demoSeed(state.demoIdx);
       state.phase = "NORMAL";
@@ -347,7 +357,7 @@ function tick() {
 
 DataWidget({
   init() {
-    logger.log("v0.8.5 init start");
+    logger.log("v0.9.12 widget init start");
     createWidget(widget.FILL_RECT, { x: 0, y: 0, w: px(480), h: px(480), color: 0x000000 });
 
     createWidget(widget.TEXT, {
@@ -367,8 +377,8 @@ DataWidget({
     });
 
     ui.delta = createWidget(widget.TEXT, {
-      x: 0, y: px(258), w: px(480), h: px(30), color: 0x777777, text_size: px(20),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "Δ --   pace --",
+      x: 0, y: px(254), w: px(480), h: px(34), color: 0xaaaaaa, text_size: px(24),
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "pace --",
     });
 
     ui.status = createWidget(widget.TEXT, {
@@ -402,7 +412,7 @@ DataWidget({
     }
 
     state.timer = setInterval(tick, 1000);
-    logger.log("v0.8.5 init done");
+    logger.log("v0.9.12 widget init done");
   },
   build() {
     this.init();
