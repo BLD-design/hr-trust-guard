@@ -75,7 +75,18 @@ Early field-test screenshots (2026-12-06, about −15 °C, strong wind) are coll
 [docs/development-history.md](docs/development-history.md): valid readings before the lock,
 the cadence-lock states, and the old UI inconsistency that motivated the v0.7 redesign.
 
+
+## Demo replay
+
+When the extension is opened outside a workout it replays a real winter run (2026-12-07, 7.14 km, about -10 C)
+so the states can be inspected without running. The screen is clearly labelled **DEMO · REAL RUN REPLAY**.
+
+| DATA LOOKS OK | CHECK PULSE | HR MAY BE WRONG (LOCK) |
+|---|---|---|
+| ![normal](docs/screenshots/demo/1-normal-data-looks-ok.png) | ![suspect](docs/screenshots/demo/2-suspect-check-pulse.png) | ![lock](docs/screenshots/demo/3-lock-hr-may-be-wrong.png) |
+
 ## Disclaimer
+
 
 Not a medical device. Does not correct or replace heart-rate measurement. Always train according to how you feel, and consult a professional for medical concerns.
 
