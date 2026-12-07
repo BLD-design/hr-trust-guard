@@ -17,7 +17,8 @@ HR Trust Guard is a Workout Extension for Zepp OS. It runs on the workout screen
 - shows live heart rate, cadence, and the difference between heart rate and the pace-predicted value;
 - detects when heart rate keeps mirroring cadence (and disagrees with pace), then raises an on-wrist signal with vibration: **"HR MAY BE WRONG — switch to effort"**;
 - hides the heart-rate number while the signal is active, so you are not anchored to a suspicious value;
-- gives a **Reliability** score and lock duration for the session.
+- gives a **Reliability** score and lock duration for the session;
+- when opened outside a workout, replays a real winter run (clearly labelled **DEMO · REAL RUN REPLAY**) so the states can be inspected without running.
 
 It does **not** try to estimate your true heart rate. It is not a medical device.
 

@@ -1,13 +1,12 @@
-// v0.8.0 — calibrated detection + latch
-// Rules (calibrated on 2026-12-06 / 2026-12-07 labelled runs):
-//   SUSPECT : |HR-cad|<=15 && HR>=150 && pace>=5'30, held 10s
-//   LOCK    : from SUSPECT: |HR-cad|<=10 && HR>=155 && HR slope>=1 bpm/min, held 20s
-//   LATCH   : LOCK min dwell 180s; release requires 90s of recovery evidence
-//             (|HR-cad|>=18 && slope<=0 && HR<=155); 180s cooldown after release.
+// v0.8.2 — calibrated detection + lock latch + DEMO replay
+// DEMO mode: when the app is opened outside a workout (no cadence data for a few seconds),
+// it replays a real winter run (2026-12-07) so users/judges can see how the states evolve.
+// The demonstration data is clearly labelled "DEMO · REAL RUN REPLAY" on screen.
 import { createWidget, widget, prop, align, text_style } from "@zos/ui";
 import { px, log } from "@zos/utils";
 import { HeartRate, Vibrator } from "@zos/sensor";
 import { getSportData } from "@zos/app-access";
+import { DEMO } from "./demo_data";
 
 const logger = log.getLogger("hr-trust-guard");
 
@@ -18,7 +17,7 @@ const CFG = {
   HR_L: 155,
   PROX_S: 15,
   PROX_L: 10,
-  PACE_SLOW: 330, // 5'30"/km
+  PACE_SLOW: 330,
   HOLD_S: 10,
   HOLD_L: 20,
   LOCK_MIN: 180,
@@ -28,16 +27,19 @@ const CFG = {
   SLOPE_MIN: 1.0,
   SPEED_POLL_MS: 5000,
   SAMPLE_KEEP_S: 420,
+  DEMO_STANDBY_TICKS: 10, // ~8 s without workout data before demo starts
+  DEMO_STEP: 3, // replay 3 samples (15 s) per tick
 };
 
 const state = {
   hr: 0,
   cad: 0,
+  realCad: 0,
   speed: 0,
   lastDistKm: null,
   lastDistT: 0,
-  samples: [], // {t, hr}
-  phase: "STANDBY", // STANDBY | NORMAL | SUSPECT | LOCK
+  samples: [],
+  phase: "STANDBY",
   suspectSince: 0,
   lockCand: 0,
   lockEnter: 0,
@@ -49,6 +51,8 @@ const state = {
   hrObj: null,
   vb: null,
   ticks: 0,
+  demoOn: false,
+  demoIdx: 0,
 };
 
 const ui = {};
@@ -93,7 +97,7 @@ function pollCadence() {
         if (!res || res.code !== 0) return;
         const arr = JSON.parse(res.data);
         const v = parseFloat(arr && arr[0] && arr[0].cadence);
-        if (!isNaN(v) && v > 0) state.cad = v;
+        if (!isNaN(v) && v > 0) state.realCad = v;
       } catch (e) {
         // ignore
       }
@@ -104,8 +108,8 @@ function pollCadence() {
 }
 
 function slope(now) {
-  const pts = state.samples.filter((s) => now - s.t <= CFG.SLOPE_WINDOW * 1000 && s.hr > 0);
-  if (pts.length < 30) return 0;
+  const pts = state.samples.filter((s) => now - s.t <= CFG.SLOPE_WINDOW * 1000 && s.t <= now && s.hr > 0);
+  if (pts.length < 20) return 0;
   const n = pts.length;
   const mx = pts.reduce((a, p) => a + p.t, 0) / n;
   const my = pts.reduce((a, p) => a + p.hr, 0) / n;
@@ -115,7 +119,7 @@ function slope(now) {
     cov += (p.t - mx) * (p.hr - my);
     variance += (p.t - mx) * (p.t - mx);
   }
-  return variance > 0 ? (cov / variance) * 60000 : 0; // bpm/min
+  return variance > 0 ? (cov / variance) * 60000 : 0;
 }
 
 function mmss(sec) {
@@ -125,7 +129,7 @@ function mmss(sec) {
 }
 
 function vibrate(now) {
-  if (now - state.lastVibe < 60000) return;
+  if (now - state.lastVibe < 45000) return;
   state.lastVibe = now;
   try {
     if (!state.vb) state.vb = new Vibrator();
@@ -146,7 +150,7 @@ function reliability() {
   return Math.max(0, Math.min(100, Math.round(100 - penalty)));
 }
 
-function render(now, delta, sl) {
+function render() {
   if (state.phase === "LOCK") {
     setText(ui.hr, "--");
     setColor(ui.hr, 0xffb020);
@@ -172,95 +176,149 @@ function render(now, delta, sl) {
     setColor(ui.status, 0x888888);
     setText(ui.hint, "Start running to collect data");
   }
-  const cadTxt = state.cad > 0 ? "Cadence " + Math.round(state.cad) : "Cadence --";
-  setText(ui.cad, cadTxt);
+  setText(ui.cad, state.cad > 0 ? "Cadence " + Math.round(state.cad) : "Cadence --");
   const rel = reliability();
   const paceTxt = state.speed > 0.3 ? mmss(1000.0 / state.speed) : "--";
-  setText(ui.delta, "Δ " + (state.hr > 0 && state.cad > 0 ? Math.round(state.hr - state.cad) : "--") + "   pace " + paceTxt);
+  if (state.demoOn) {
+    setText(ui.delta, "DEMO · REAL RUN REPLAY");
+    setColor(ui.delta, 0x66ccff);
+  } else {
+    setText(ui.delta, "Δ " + (state.hr > 0 && state.cad > 0 ? Math.round(state.hr - state.cad) : "--") + "   pace " + paceTxt);
+    setColor(ui.delta, 0x777777);
+  }
   setText(
     ui.reliability,
     (rel == null ? "Reliability --" : "Reliability " + rel + "%") + "   Lock " + mmss(state.lockSec)
   );
 }
 
+// Shared detection state machine; `now` is ms (real time or demo time).
+function detect(now) {
+  const h = state.hr;
+  const c = state.cad;
+  const delta = c > 0 ? Math.abs(h - c) : 999;
+  const sl = slope(now);
+  const pace = state.speed > 0.3 ? 1000.0 / state.speed : null;
+  const running = c >= CFG.CAD_MIN && h >= CFG.HR_MIN;
+
+  if (state.phase === "LOCK") {
+    state.lockSec += 1;
+    const recovered = delta >= 18 && sl <= 0 && h <= 155;
+    if (recovered) state.recoverSince = state.recoverSince || now;
+    else state.recoverSince = 0;
+    if (now - state.lockEnter >= CFG.LOCK_MIN * 1000 && state.recoverSince && now - state.recoverSince >= CFG.RECOVER * 1000) {
+      state.phase = "NORMAL";
+      state.recoverSince = 0;
+      state.lockEnter = 0;
+      state.cooldownUntil = now + CFG.COOLDOWN * 1000;
+      logger.log("exit LOCK");
+    }
+    return;
+  }
+
+  if (!running) {
+    state.phase = "STANDBY";
+    state.suspectSince = 0;
+    state.lockCand = 0;
+    return;
+  }
+
+  const suspect = delta <= CFG.PROX_S && h >= CFG.HR_S && pace != null && pace >= CFG.PACE_SLOW;
+  if (suspect) state.suspectSince = state.suspectSince || now;
+  else state.suspectSince = 0;
+
+  const inCooldown = state.cooldownUntil > now;
+  const lockReady =
+    state.suspectSince &&
+    now - state.suspectSince >= CFG.HOLD_S * 1000 &&
+    delta <= (inCooldown ? CFG.PROX_L - 2 : CFG.PROX_L) &&
+    h >= (inCooldown ? CFG.HR_L + 3 : CFG.HR_L) &&
+    sl >= CFG.SLOPE_MIN;
+  if (lockReady) {
+    state.lockCand = state.lockCand || now;
+    if (now - state.lockCand >= CFG.HOLD_L * 1000) {
+      state.phase = "LOCK";
+      state.lockEnter = now;
+      state.lockSec = 0;
+      state.recoverSince = 0;
+      state.suspectSince = 0;
+      state.lockCand = 0;
+      logger.log("ENTER LOCK", h, c, delta, sl.toFixed(1));
+      vibrate(now);
+    }
+  } else {
+    state.lockCand = 0;
+  }
+
+  if (state.phase !== "LOCK") {
+    if (state.suspectSince && now - state.suspectSince >= CFG.HOLD_S * 1000) {
+      if (state.phase !== "SUSPECT") logger.log("SUSPECT", h, c, delta, sl.toFixed(1));
+      state.phase = "SUSPECT";
+    } else if (state.phase === "SUSPECT" && !state.suspectSince) {
+      state.phase = "NORMAL";
+    } else if (state.phase !== "SUSPECT") {
+      state.phase = "NORMAL";
+    }
+  }
+}
+
+function demoStep() {
+  const rec = DEMO[state.demoIdx % DEMO.length];
+  state.demoIdx += CFG.DEMO_STEP;
+  if (state.demoIdx >= DEMO.length) state.demoIdx = 0;
+
+  const tMs = rec[0] * 1000;
+  state.hr = rec[1];
+  state.cad = rec[2];
+  state.speed = rec[3];
+
+  state.samples.push({ t: tMs, hr: state.hr });
+  state.samples = state.samples.filter((s) => tMs - s.t <= CFG.SAMPLE_KEEP_S * 1000);
+
+  detect(tMs);
+  render();
+}
+
 function tick() {
   try {
     state.ticks += 1;
-    const now = Date.now();
     pollCadence();
     if (state.ticks % 5 === 0) pollDistance();
 
+    if (state.demoOn) {
+      demoStep();
+      return;
+    }
+
+    // Enter demo when opened outside a workout: heart rate present, no cadence data.
+    if (state.realCad === 0 && state.ticks >= CFG.DEMO_STANDBY_TICKS) {
+      state.demoOn = true;
+      state.demoIdx = 0;
+      state.samples = [];
+      state.phase = "NORMAL";
+      state.suspectSince = 0;
+      state.lockCand = 0;
+      state.lockEnter = 0;
+      state.lockSec = 0;
+      state.recoverSince = 0;
+      state.lastVibe = 0;
+      logger.log("DEMO start");
+      demoStep();
+      return;
+    }
+
+    const now = Date.now();
+    if (state.realCad > 0) state.cad = state.realCad;
     if (state.hr > 0) state.samples.push({ t: now, hr: state.hr });
     state.samples = state.samples.filter((s) => now - s.t <= CFG.SAMPLE_KEEP_S * 1000);
 
-    const h = state.hr;
-    const c = state.cad;
-    const delta = c > 0 ? Math.abs(h - c) : 999;
-    const sl = slope(now);
-    const pace = state.speed > 0.3 ? 1000.0 / state.speed : null;
-    const running = c >= CFG.CAD_MIN && h >= CFG.HR_MIN;
-
-    if (state.phase === "LOCK") {
-      state.lockSec += 1;
-      const recovered = delta >= 18 && sl <= 0 && h <= 155;
-      if (recovered) state.recoverSince = state.recoverSince || now;
-      else state.recoverSince = 0;
-      if (now - state.lockEnter >= CFG.LOCK_MIN * 1000 && state.recoverSince && now - state.recoverSince >= CFG.RECOVER * 1000) {
-        state.phase = "NORMAL";
-        state.recoverSince = 0;
-        state.lockEnter = 0;
-        state.cooldownUntil = now + CFG.COOLDOWN * 1000;
-        logger.log("exit LOCK");
-      }
-    } else if (!running) {
-      state.phase = "STANDBY";
-      state.suspectSince = 0;
-      state.lockCand = 0;
-    } else {
-      const suspect = delta <= CFG.PROX_S && h >= CFG.HR_S && pace != null && pace >= CFG.PACE_SLOW;
-      if (suspect) state.suspectSince = state.suspectSince || now;
-      else state.suspectSince = 0;
-
-      const lockReady =
-        state.suspectSince &&
-        now - state.suspectSince >= CFG.HOLD_S * 1000 &&
-        delta <= CFG.PROX_L &&
-        h >= CFG.HR_L &&
-        sl >= CFG.SLOPE_MIN;
-      if (lockReady) {
-        state.lockCand = state.lockCand || now;
-        if (now - state.lockCand >= CFG.HOLD_L * 1000) {
-          state.phase = "LOCK";
-          state.lockEnter = now;
-          state.lockSec = 0;
-          state.recoverSince = 0;
-          state.suspectSince = 0;
-          state.lockCand = 0;
-          logger.log("ENTER LOCK", h, c, delta, sl.toFixed(1));
-          vibrate(now);
-        }
-      } else {
-        state.lockCand = 0;
-      }
-
-      if (state.phase !== "LOCK") {
-        if (state.suspectSince && now - state.suspectSince >= CFG.HOLD_S * 1000) {
-          if (state.phase !== "SUSPECT") logger.log("SUSPECT", h, c, delta, sl.toFixed(1));
-          state.phase = "SUSPECT";
-        } else if (state.phase === "SUSPECT" && !state.suspectSince) {
-          state.phase = "NORMAL";
-        } else if (state.phase !== "SUSPECT") {
-          state.phase = "NORMAL";
-        }
-      }
-    }
-
-    render(now, delta, sl);
+    detect(now);
+    render();
 
     if (state.ticks % 10 === 0) {
       logger.log(
-        "s", state.ticks, "hr", h, "cad", c, "spd", state.speed.toFixed(2),
-        "d", delta, "slope", sl.toFixed(1), "phase", state.phase
+        "s", state.ticks, "hr", state.hr, "cad", state.cad, "spd", state.speed.toFixed(2),
+        "phase", state.phase
       );
     }
   } catch (e) {
@@ -270,7 +328,7 @@ function tick() {
 
 DataWidget({
   init() {
-    logger.log("v0.8.0 init start");
+    logger.log("v0.8.2 init start");
     createWidget(widget.FILL_RECT, { x: 0, y: 0, w: px(480), h: px(480), color: 0x000000 });
 
     createWidget(widget.TEXT, {
@@ -325,7 +383,7 @@ DataWidget({
     }
 
     state.timer = setInterval(tick, 1000);
-    logger.log("v0.8.0 init done");
+    logger.log("v0.8.2 init done");
   },
   build() {
     this.init();
