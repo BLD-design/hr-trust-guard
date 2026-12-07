@@ -5,17 +5,20 @@
     "appName": "HR Trust Guard",
     "appType": "app",
     "version": {
-      "code": 15,
-      "name": "0.8.5"
+      "code": 28,
+      "name": "0.9.12"
     },
     "icon": "icon.png",
     "vender": "huami",
-    "description": "Detects optical heart-rate cadence lock during workouts",
+    "description": "Trust signal for optical heart-rate cadence lock (Workout Extension + Mini Program)",
     "extType": "workout"
   },
   "permissions": [
     "data:user.hd.heart_rate",
-    "data:user.hd.workout"
+    "data:user.hd.workout",
+    "data:user.hd.step",
+    "device:os.geolocation",
+    "data:os.device.info"
   ],
   "runtime": {
     "apiVersion": {
@@ -76,6 +79,9 @@
           }
         ]
       }
+    },
+    "zh-CN": {
+      "appName": "心率信任守护"
     }
   },
   "defaultLanguage": "en-US"
