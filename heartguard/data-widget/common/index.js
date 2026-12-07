@@ -1,10 +1,10 @@
-// v0.8.2 — calibrated detection + lock latch + DEMO replay
+// v0.8.3 — calibrated detection + lock latch + DEMO replay + strong LOCK reminder
 // DEMO mode: when the app is opened outside a workout (no cadence data for a few seconds),
 // it replays a real winter run (2026-12-07) so users/judges can see how the states evolve.
 // The demonstration data is clearly labelled "DEMO · REAL RUN REPLAY" on screen.
 import { createWidget, widget, prop, align, text_style } from "@zos/ui";
 import { px, log } from "@zos/utils";
-import { HeartRate, Vibrator } from "@zos/sensor";
+import { HeartRate, Vibrator, VIBRATOR_SCENE_STRONG_REMINDER } from "@zos/sensor";
 import { getSportData } from "@zos/app-access";
 import { DEMO } from "./demo_data";
 
@@ -133,7 +133,9 @@ function vibrate(now) {
   state.lastVibe = now;
   try {
     if (!state.vb) state.vb = new Vibrator();
-    state.vb.setMode(27);
+    // Strong reminder: four high-intensity pulses in ~1.2 s.
+    // Decisive signal: once it fires, treat HR as unreliable and run by feel.
+    state.vb.setMode(VIBRATOR_SCENE_STRONG_REMINDER);
     state.vb.start();
   } catch (e) {
     logger.log("vibrate err", e);
@@ -328,7 +330,7 @@ function tick() {
 
 DataWidget({
   init() {
-    logger.log("v0.8.2 init start");
+    logger.log("v0.8.3 init start");
     createWidget(widget.FILL_RECT, { x: 0, y: 0, w: px(480), h: px(480), color: 0x000000 });
 
     createWidget(widget.TEXT, {
@@ -383,7 +385,7 @@ DataWidget({
     }
 
     state.timer = setInterval(tick, 1000);
-    logger.log("v0.8.2 init done");
+    logger.log("v0.8.3 init done");
   },
   build() {
     this.init();
