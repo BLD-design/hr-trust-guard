@@ -1,4 +1,4 @@
-// v0.8.3 — calibrated detection + lock latch + DEMO replay + strong LOCK reminder
+// v0.8.4 — calibrated detection + lock latch + DEMO replay + strong LOCK reminder
 // DEMO mode: when the app is opened outside a workout (no cadence data for a few seconds),
 // it replays a real winter run (2026-12-07) so users/judges can see how the states evolve.
 // The demonstration data is clearly labelled "DEMO · REAL RUN REPLAY" on screen.
@@ -264,10 +264,25 @@ function detect(now) {
   }
 }
 
+function demoStartIndex() {
+  for (let i = 0; i < DEMO.length; i += 1) {
+    if (DEMO[i][0] >= CFG.DEMO_START_S) return i;
+  }
+  return 0;
+}
+
+function demoSeed(startIdx) {
+  state.samples = [];
+  const from = Math.max(0, startIdx - Math.floor(CFG.DEMO_SEED_S / 5));
+  for (let i = from; i < startIdx; i += 1) {
+    state.samples.push({ t: DEMO[i][0] * 1000, hr: DEMO[i][1] });
+  }
+}
+
 function demoStep() {
   const rec = DEMO[state.demoIdx % DEMO.length];
   state.demoIdx += CFG.DEMO_STEP;
-  if (state.demoIdx >= DEMO.length) state.demoIdx = 0;
+  if (state.demoIdx >= DEMO.length) state.demoIdx = demoStartIndex();
 
   const tMs = rec[0] * 1000;
   state.hr = rec[1];
@@ -295,8 +310,8 @@ function tick() {
     // Enter demo when opened outside a workout: heart rate present, no cadence data.
     if (state.realCad === 0 && state.ticks >= CFG.DEMO_STANDBY_TICKS) {
       state.demoOn = true;
-      state.demoIdx = 0;
-      state.samples = [];
+      state.demoIdx = demoStartIndex();
+      demoSeed(state.demoIdx);
       state.phase = "NORMAL";
       state.suspectSince = 0;
       state.lockCand = 0;
@@ -330,7 +345,7 @@ function tick() {
 
 DataWidget({
   init() {
-    logger.log("v0.8.3 init start");
+    logger.log("v0.8.4 init start");
     createWidget(widget.FILL_RECT, { x: 0, y: 0, w: px(480), h: px(480), color: 0x000000 });
 
     createWidget(widget.TEXT, {
@@ -385,7 +400,7 @@ DataWidget({
     }
 
     state.timer = setInterval(tick, 1000);
-    logger.log("v0.8.3 init done");
+    logger.log("v0.8.4 init done");
   },
   build() {
     this.init();

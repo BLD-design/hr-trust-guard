@@ -12,7 +12,7 @@ import runlib  # noqa: E402
 GPX = Path(r"C:\Users\27670\Desktop\运动\data\raw\zepp-1796617866.gpx")
 OUT = Path(r"C:\Users\27670\Desktop\运动\zeppos\heartguard\data-widget\common\demo_data.js")
 
-START_S = 240
+START_S = 0
 END_S = 2400
 
 
@@ -44,7 +44,7 @@ def main() -> int:
     text = (
         "// Auto-generated from a real winter run (2026-12-07, 7.14 km, about -10 C).\n"
         "// Format: [t_seconds, heart_rate, cadence, speed_mps], sampled every 5 s,\n"
-        "// clipped to minutes 4-40 of the run. Used only by the DEMO replay mode.\n"
+        "// clipped to minutes 0-40 of the run; the demo player starts at minute 4. Used only by the DEMO replay mode.\n"
         "export const DEMO = [\n  " + pts + "\n];\n"
     )
     OUT.write_text(text, encoding="utf-8")
