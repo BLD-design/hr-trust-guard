@@ -35,6 +35,7 @@ docs/
   fusion-framework.md  detection design: artifact probability + drift estimate
   literature-review.md background research and prior art
   dev-log.md           development notes and field-test findings
+  development-history.md  early field-test screenshots (2026-12-06)
   portal-description.md  hackathon submission copy
   tomorrow-test-plan.md  field test protocol
 tools/
@@ -65,6 +66,12 @@ The simulator (v2) can also load the project with `zeus dev` while the Device Si
 5. A hysteresis state machine: `TRUSTED` → `HR CHECK` (suspect) → `DRIFT` / `CADENCE LOCK`.
 
 Thresholds are deliberately conservative and are being calibrated with real labelled runs (manual pulse checks). Details in [docs/fusion-framework.md](docs/fusion-framework.md).
+
+## Development history
+
+Early field-test screenshots (2026-12-06, about −15 °C, strong wind) are collected in
+[docs/development-history.md](docs/development-history.md): valid readings before the lock,
+the cadence-lock states, and the old UI inconsistency that motivated the v0.7 redesign.
 
 ## Disclaimer
 
