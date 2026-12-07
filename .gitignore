@@ -30,3 +30,8 @@ docs/test-qr/
 docs/demo_*.png
 
 docs/desktop_*.png
+
+store/raw-sim/
+store/*.zab
+store/*.log
+docs/crop_candidates.png
