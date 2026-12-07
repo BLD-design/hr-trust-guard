@@ -2,7 +2,7 @@
 
 **A trust signal for your wrist.** When heart-rate data may be wrong, HR Trust Guard tells you to switch to effort — instead of chasing a number.
 
-> Status: work in progress for the [2026 Zepp OS Global Online Hackathon](https://developer.zepp.com/os/2026/global-online-hackathon) (Pro Sports & Outdoor). Alpha quality; tested on Amazfit Cheetah Pro (Zepp OS 3.5 / API 3.6).
+> Status: work in progress for the [2026 Zepp OS Global Online Hackathon](https://developer.zepp.com/os/2026/global-online-hackathon) (Pro Sports & Outdoor). Alpha quality; v0.8.0 calibrated on real winter runs (Amazfit Cheetah Pro, Zepp OS 3.5 / API 3.6).
 
 ## Why
 
@@ -38,6 +38,7 @@ docs/
   development-history.md  early field-test screenshots (2026-12-06)
   portal-description.md  hackathon submission copy
   tomorrow-test-plan.md  field test protocol
+  beta-testing.md      how to install dev previews and what feedback we need
 tools/
   calibrate_from_log.py    offline calibration with manual pulse labels
   qr_log_to_png.py         convert `zeus preview` terminal QR to PNG
