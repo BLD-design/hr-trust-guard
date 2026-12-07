@@ -361,16 +361,16 @@ function createMainGroup() {
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "--",
     })),
     (ui.cad = createWidget(widget.TEXT, {
-      x: 0, y: py(182), w: px(480), h: px(30), color: 0xbbbbbb, text_size: px(24),
+      x: 0, y: py(176), w: px(480), h: px(28), color: 0xbbbbbb, text_size: px(24),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: t("cad_none"),
     })),
     (ui.src = createWidget(widget.TEXT, {
-      x: 0, y: py(214), w: px(480), h: px(24), color: 0x66ccff, text_size: px(15),
+      x: 0, y: py(206), w: px(480), h: px(22), color: 0x66ccff, text_size: px(15),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "",
     })),
     (ui.line = createWidget(widget.TEXT, {
-      x: 0, y: py(240), w: px(480), h: px(24), color: 0x888888, text_size: px(18),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: t("line_fmt", "--", "--"),
+      x: 0, y: py(230), w: px(480), h: px(36), color: 0xcccccc, text_size: px(26),
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: t("line_pace_fmt", "--"),
     })),
     (ui.status = createWidget(widget.TEXT, {
       x: 0, y: py(274), w: px(480), h: px(44), color: 0x888888, text_size: px(32),
