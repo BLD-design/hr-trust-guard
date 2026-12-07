@@ -35,3 +35,5 @@ store/raw-sim/
 store/*.zab
 store/*.log
 docs/crop_candidates.png
+
+docs/bip6_*.png
