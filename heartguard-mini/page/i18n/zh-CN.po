@@ -63,3 +63,9 @@ msgstr "可信度 -- · 锁定 0:00"
 
 msgid "sensor_err"
 msgstr "传感器错误"
+
+msgid "line_pace_fmt"
+msgstr "配速 %s"
+
+msgid "line_suspect_fmt"
+msgstr "心率贴近步频 · 配速 %s"

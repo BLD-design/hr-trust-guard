@@ -63,3 +63,9 @@ msgstr "Rel -- · Lock 0:00"
 
 msgid "sensor_err"
 msgstr "SENSOR ERR"
+
+msgid "line_pace_fmt"
+msgstr "pace %s"
+
+msgid "line_suspect_fmt"
+msgstr "HR tracks cadence · pace %s"

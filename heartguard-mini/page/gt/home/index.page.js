@@ -61,10 +61,11 @@ const CFG = {
   PROX_S: 15,
   PROX_L: 10,
   PACE_SLOW: 330,
-  HOLD_S: 10,
-  HOLD_L: 20,
-  LOCK_MIN: 180,
-  RECOVER: 90,
+  HOLD_S: 10, // evidence -> CHECK PULSE
+  HOLD_L: 15, // CHECK PULSE -> HR MAY BE WRONG
+  LOCK_MIN: 120, // minimum time the warning stays on
+  RECOVER: 30, // stable recovery needed to clear the warning
+  COOLDOWN: 120, // after clearing, require stronger evidence
   SLOPE_WINDOW: 300,
   SLOPE_MIN: 1.0,
   SAMPLE_KEEP_S: 420,
@@ -87,6 +88,7 @@ const state = {
   lockEnter: 0,
   lockSec: 0,
   recoverSince: 0,
+  cooldownUntil: 0,
   lastVibe: 0,
   vibed: false,
   ticks: 0,
@@ -198,6 +200,7 @@ function detect(now) {
       state.phase = "NORMAL";
       state.recoverSince = 0;
       state.lockEnter = 0;
+      state.cooldownUntil = now + CFG.COOLDOWN * 1000;
     }
     return;
   }
@@ -213,11 +216,12 @@ function detect(now) {
   if (suspect) state.suspectSince = state.suspectSince || now;
   else state.suspectSince = 0;
 
+  const cooling = state.cooldownUntil > now;
   const lockReady =
     state.suspectSince &&
     now - state.suspectSince >= CFG.HOLD_S * 1000 &&
-    delta <= CFG.PROX_L &&
-    h >= CFG.HR_L &&
+    delta <= (cooling ? CFG.PROX_L - 2 : CFG.PROX_L) &&
+    h >= (cooling ? CFG.HR_L + 3 : CFG.HR_L) &&
     sl >= CFG.SLOPE_MIN;
   if (lockReady) {
     state.lockCand = state.lockCand || now;
@@ -280,10 +284,11 @@ function render() {
   } else {
     setText(ui.src, state.speed > 0.3 ? t("src_live_gps") : t("src_live"));
   }
-  setText(
-    ui.line,
-    t("line_fmt", state.hr > 0 && state.cad > 0 ? Math.round(state.hr - state.cad) : "--", paceTxt)
-  );
+  if (state.phase === "SUSPECT") {
+    setText(ui.line, t("line_suspect_fmt", paceTxt));
+  } else {
+    setText(ui.line, t("line_pace_fmt", paceTxt));
+  }
   setText(ui.rel, rel == null ? t("rel_none") : t("rel_fmt", rel, mmss(state.lockSec)));
 }
 
