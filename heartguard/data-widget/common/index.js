@@ -1,4 +1,4 @@
-// v0.8.4 — calibrated detection + lock latch + DEMO replay + strong LOCK reminder
+// v0.8.5 — calibrated detection + lock latch + DEMO replay + strong LOCK reminder
 // DEMO mode: when the app is opened outside a workout (no cadence data for a few seconds),
 // it replays a real winter run (2026-12-07) so users/judges can see how the states evolve.
 // The demonstration data is clearly labelled "DEMO · REAL RUN REPLAY" on screen.
@@ -27,7 +27,9 @@ const CFG = {
   SLOPE_MIN: 1.0,
   SPEED_POLL_MS: 5000,
   SAMPLE_KEEP_S: 420,
-  DEMO_STANDBY_TICKS: 10, // ~8 s without workout data before demo starts
+  DEMO_STANDBY_TICKS: 10, // ~10 s without workout data before demo starts
+  DEMO_START_S: 240, // replay starts at minute 4 of the real run
+  DEMO_SEED_S: 300, // seed this much history so the HR slope is valid immediately
   DEMO_STEP: 3, // replay 3 samples (15 s) per tick
 };
 
@@ -345,7 +347,7 @@ function tick() {
 
 DataWidget({
   init() {
-    logger.log("v0.8.4 init start");
+    logger.log("v0.8.5 init start");
     createWidget(widget.FILL_RECT, { x: 0, y: 0, w: px(480), h: px(480), color: 0x000000 });
 
     createWidget(widget.TEXT, {
@@ -400,7 +402,7 @@ DataWidget({
     }
 
     state.timer = setInterval(tick, 1000);
-    logger.log("v0.8.4 init done");
+    logger.log("v0.8.5 init done");
   },
   build() {
     this.init();
