@@ -25,7 +25,8 @@ It does **not** try to estimate your true heart rate. It is not a medical device
 ## Project structure
 
 ```
-heartguard/            Zepp OS mini program (Workout Extension + demo page)
+heartguard/            Workout Extension build (real product; Zepp OS 3.5+)
+heartguard-mini/       Mini app build for the hackathon (page app, heart rate + step + GPS)
   app.json
   app.js
   data-widget/         real-time workout extension UI + logic
