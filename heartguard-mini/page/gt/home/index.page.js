@@ -1,14 +1,23 @@
-// HR Trust Guard — mini app (Zepp OS 3.6+)
-// A trust signal for optical heart rate: when HR may be locked onto cadence,
-// tell the runner to switch from heart-rate-led to effort-led running.
-//
-// Modes:
-//   HOME  — product intro + buttons
-//   DEMO  — replay of a real winter run (2026-12-07), clearly labelled
-//   LIVE  — live heart rate + cadence estimated from step deltas
-import { createWidget, widget, prop, align, text_style } from "@zos/ui";
+// HR Trust Guard — mini app (Zepp OS 3.6+) v0.9.6
+// Mini app version for the hackathon: DEMO replay of a real winter run + live
+// HR / step-based cadence / GPS pace. Physical buttons and the digital crown are
+// used for navigation: rotate crown (or UP/DOWN keys) to change selection,
+// press crown (or SELECT) to start, BACK returns to the home screen.
+import { createWidget, deleteWidget, widget, prop, align, text_style } from "@zos/ui";
 import { px, log } from "@zos/utils";
-import { HeartRate, Step, Geolocation, Vibrator, VIBRATOR_SCENE_STRONG_REMINDER } from "@zos/sensor";
+import { HeartRate, Step, Geolocation, Vibrator, VIBRATOR_SCENE_DURATION_LONG } from "@zos/sensor";
+import {
+  onDigitalCrown,
+  offDigitalCrown,
+  onKey,
+  offKey,
+  KEY_HOME,
+  KEY_SELECT,
+  KEY_BACK,
+  KEY_UP,
+  KEY_DOWN,
+  KEY_EVENT_CLICK,
+} from "@zos/interaction";
 import { DEMO } from "./demo_data";
 
 const logger = log.getLogger("hr-trust-guard-mini");
@@ -31,12 +40,12 @@ const CFG = {
   DEMO_START_S: 240,
   DEMO_SEED_S: 300,
   DEMO_STEP: 3,
-  STEP_WINDOW_S: 15, // cadence estimated from steps over the last 15 s
+  STEP_WINDOW_S: 15,
   GPS_SMOOTH: 0.2,
 };
 
 const state = {
-  mode: "HOME",
+  mode: "HOME", // HOME | DEMO | LIVE
   hr: 0,
   cad: 0,
   speed: 0,
@@ -48,24 +57,28 @@ const state = {
   lockSec: 0,
   recoverSince: 0,
   lastVibe: 0,
+  vibed: false,
   ticks: 0,
   timer: null,
   hrObj: null,
   stepObj: null,
+  geoObj: null,
   vb: null,
-  demoOn: false,
   demoIdx: 0,
   lastStep: 0,
   stepBuf: [],
-  geoObj: null,
+  cadHist: [],
   lastLat: null,
   lastLon: null,
   lastGpsT: 0,
   gpsSpeed: 0,
-  cadHist: [],
+  sel: 0,
+  crownAcc: 0,
+  dbg: "",
 };
 
 const ui = {};
+const groups = { home: [], main: [] };
 
 function setText(w, t) {
   try {
@@ -81,26 +94,32 @@ function setColor(w, c) {
     /* ignore */
   }
 }
-function setVisible(w, on) {
-  try {
-    if (w) w.setProperty(prop.VISIBLE, on ? 1 : 0);
-  } catch (e) {
-    /* ignore */
+function destroyGroup(name) {
+  const list = groups[name];
+  for (const w of list) {
+    try {
+      deleteWidget(w);
+    } catch (e) {
+      /* ignore */
+    }
   }
+  groups[name] = [];
 }
 
 function mmss(sec) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
+  const total = Math.max(0, Math.round(sec));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
   return m + ":" + (s < 10 ? "0" : "") + s;
 }
 
 function vibrate(now) {
-  if (now - state.lastVibe < 45000) return;
+  if (state.vibed) return;
+  state.vibed = true;
   state.lastVibe = now;
   try {
     if (!state.vb) state.vb = new Vibrator();
-    state.vb.setMode(VIBRATOR_SCENE_STRONG_REMINDER);
+    state.vb.setMode(VIBRATOR_SCENE_DURATION_LONG);
     state.vb.start();
   } catch (e) {
     logger.log("vibrate err", e);
@@ -148,7 +167,6 @@ function detect(now) {
       state.phase = "NORMAL";
       state.recoverSince = 0;
       state.lockEnter = 0;
-      logger.log("exit LOCK");
     }
     return;
   }
@@ -188,7 +206,6 @@ function detect(now) {
 
   if (state.phase !== "LOCK") {
     if (state.suspectSince && now - state.suspectSince >= CFG.HOLD_S * 1000) {
-      if (state.phase !== "SUSPECT") logger.log("SUSPECT", h, c, delta, sl.toFixed(1));
       state.phase = "SUSPECT";
     } else if (state.phase === "SUSPECT" && !state.suspectSince) {
       state.phase = "NORMAL";
@@ -226,24 +243,115 @@ function render() {
   }
   setText(ui.cad, state.cad > 0 ? "Cadence " + Math.round(state.cad) : "Cadence --");
   const rel = reliability();
+  const paceTxt = state.speed > 0.3 ? mmss(1000.0 / state.speed) : "--";
   if (state.mode === "DEMO") {
-    setText(ui.line, "DEMO · REAL RUN REPLAY");
-    setColor(ui.line, 0x66ccff);
+    setText(ui.src, "DEMO · REAL RUN REPLAY");
   } else {
-    const paceTxt = state.speed > 0.3 ? mmss(1000.0 / state.speed) : "--";
-    setText(
-      ui.line,
-      "LIVE · STEP CADENCE · GPS PACE   Δ " +
-        (state.hr > 0 && state.cad > 0 ? Math.round(state.hr - state.cad) : "--") +
-        "  pace " + paceTxt
-    );
-    setColor(ui.line, 0x777777);
+    setText(ui.src, state.speed > 0.3 ? "LIVE · STEP CADENCE · GPS PACE" : "LIVE · STEP CADENCE");
   }
   setText(
-    ui.rel,
-    (rel == null ? "Reliability --" : "Reliability " + rel + "%") + "   Lock " + mmss(state.lockSec)
+    ui.line,
+    "Δ " + (state.hr > 0 && state.cad > 0 ? Math.round(state.hr - state.cad) : "--") + " · pace " + paceTxt
+  );
+  setText(ui.rel, (rel == null ? "Rel --" : "Rel " + rel + "%") + " · Lock " + mmss(state.lockSec));
+}
+
+// ---------------- widgets ----------------
+
+function createButtons() {
+  // selection is shown directly on the two big buttons (contrast / colour),
+  // not with an extra line of text.
+  const selDemo = state.sel === 0;
+  try {
+    if (ui.btnDemo) deleteWidget(ui.btnDemo);
+  } catch (e) {
+    /* ignore */
+  }
+  try {
+    if (ui.btnLive) deleteWidget(ui.btnLive);
+  } catch (e) {
+    /* ignore */
+  }
+  ui.btnDemo = createWidget(widget.BUTTON, {
+    x: px(80), y: px(212), w: px(320), h: px(54), radius: px(16),
+    text: "WATCH DEMO", text_size: px(25),
+    color: selDemo ? 0x101820 : 0x8a98a3,
+    normal_color: selDemo ? 0x66ccff : 0x1c2831,
+    press_color: selDemo ? 0x3aa6d8 : 0x2a3b47,
+    click_func: () => enterDemo(),
+  });
+  ui.btnLive = createWidget(widget.BUTTON, {
+    x: px(80), y: px(276), w: px(320), h: px(44), radius: px(14),
+    text: "LIVE MODE", text_size: px(21),
+    color: selDemo ? 0x8a98a3 : 0x101820,
+    normal_color: selDemo ? 0x1c2831 : 0x66ccff,
+    press_color: selDemo ? 0x2a3b47 : 0x3aa6d8,
+    click_func: () => enterLive(),
+  });
+  // keep the recreated buttons in the home group so they are destroyed on mode switch
+  groups.home.push(ui.btnDemo, ui.btnLive);
+}
+
+function createHomeGroup() {
+  groups.home.push(
+    createWidget(widget.TEXT, {
+      x: px(30), y: px(76), w: px(420), h: px(72), color: 0xffffff, text_size: px(23),
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
+      text: "A trust signal for\noptical heart rate",
+    }),
+    (ui.home2 = createWidget(widget.TEXT, {
+      x: px(30), y: px(152), w: px(420), h: px(46), color: 0xaaaaaa, text_size: px(18),
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
+      text: "Cold can make HR lock onto cadence.\nKnow when not to trust the number.",
+    })),
+    (ui.foot = createWidget(widget.TEXT, {
+      x: 0, y: px(392), w: px(480), h: px(20), color: 0x666666, text_size: px(14),
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
+      text: "Rotate crown · press to start",
+    })),
+  );
+  createButtons();
+}
+
+function updateSelection() {
+  if (state.mode !== "HOME") return;
+  createButtons();
+}
+
+function createMainGroup() {
+  groups.main.push(
+    (ui.hr = createWidget(widget.TEXT, {
+      x: 0, y: px(54), w: px(480), h: px(118), color: 0xffffff, text_size: px(96),
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "--",
+    })),
+    (ui.cad = createWidget(widget.TEXT, {
+      x: 0, y: px(182), w: px(480), h: px(30), color: 0xbbbbbb, text_size: px(24),
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "Cadence --",
+    })),
+    (ui.src = createWidget(widget.TEXT, {
+      x: 0, y: px(214), w: px(480), h: px(24), color: 0x66ccff, text_size: px(15),
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "",
+    })),
+    (ui.line = createWidget(widget.TEXT, {
+      x: 0, y: px(240), w: px(480), h: px(24), color: 0x888888, text_size: px(18),
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "Δ -- · pace --",
+    })),
+    (ui.status = createWidget(widget.TEXT, {
+      x: 0, y: px(274), w: px(480), h: px(44), color: 0x888888, text_size: px(32),
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "STANDBY",
+    })),
+    (ui.hint = createWidget(widget.TEXT, {
+      x: 0, y: px(322), w: px(480), h: px(26), color: 0x999999, text_size: px(18),
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "",
+    })),
+    (ui.rel = createWidget(widget.TEXT, {
+      x: 0, y: px(356), w: px(480), h: px(22), color: 0x777777, text_size: px(16),
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "Rel -- · Lock 0:00",
+    })),
   );
 }
+
+// ---------------- modes ----------------
 
 function resetDetection() {
   state.phase = "STANDBY";
@@ -253,7 +361,6 @@ function resetDetection() {
   state.lockEnter = 0;
   state.lockSec = 0;
   state.recoverSince = 0;
-  state.lastVibe = 0;
 }
 
 function demoStartIndex() {
@@ -262,6 +369,66 @@ function demoStartIndex() {
   }
   return 0;
 }
+
+function enterHome() {
+  destroyGroup("main");
+  state.mode = "HOME";
+  resetDetection();
+  state.vibed = false;
+  createHomeGroup();
+}
+
+function enterDemo() {
+  destroyGroup("home");
+  state.mode = "DEMO";
+  resetDetection();
+  state.vibed = false;
+  state.demoIdx = demoStartIndex();
+  state.samples = [];
+  const from = Math.max(0, state.demoIdx - Math.floor(CFG.DEMO_SEED_S / 5));
+  for (let i = from; i < state.demoIdx; i += 1) {
+    state.samples.push({ t: DEMO[i][0] * 1000, hr: DEMO[i][1] });
+  }
+  createMainGroup();
+  demoStep();
+}
+
+function enterLive() {
+  destroyGroup("home");
+  state.mode = "LIVE";
+  resetDetection();
+  state.vibed = false;
+  state.stepBuf = [];
+  state.cadHist = [];
+  state.lastStep = 0;
+  state.gpsSpeed = 0;
+  createMainGroup();
+  try {
+    if (!state.hrObj) {
+      state.hrObj = new HeartRate();
+      state.hrObj.onCurrentChange(() => {
+        const cur = state.hrObj.getCurrent();
+        if (cur && cur > 0) state.hr = cur;
+      });
+    }
+    if (!state.stepObj) {
+      state.stepObj = new Step();
+      state.lastStep = state.stepObj.getCurrent();
+    }
+    if (!state.geoObj) {
+      state.geoObj = new Geolocation();
+      state.geoObj.onChange(onGeoChange);
+      state.geoObj.start();
+    }
+    render();
+  } catch (e) {
+    logger.log("sensor error", e);
+    setText(ui.status, "SENSOR ERR");
+    setColor(ui.status, 0xff5555);
+  }
+}
+
+// ---------------- demo / live ticks ----------------
 
 function demoStep() {
   const rec = DEMO[state.demoIdx % DEMO.length];
@@ -349,69 +516,56 @@ function tick() {
   else if (state.mode === "LIVE") liveTick(Date.now());
 }
 
-function setVisibleSet(showMain, showButtons, showHome, showBack) {
-  setVisible(ui.hr, showMain);
-  setVisible(ui.cad, showMain);
-  setVisible(ui.line, showMain);
-  setVisible(ui.status, showMain);
-  setVisible(ui.hint, showMain);
-  setVisible(ui.rel, showMain);
-  setVisible(ui.btnDemo, showButtons);
-  setVisible(ui.btnLive, showButtons);
-  setVisible(ui.btnBack, showBack);
-  setVisible(ui.home1, showHome);
-  setVisible(ui.home2, showHome);
-  setVisible(ui.home3, showHome);
-  setVisible(ui.foot, showHome);
+// ---------------- physical input ----------------
+
+function showDebug(key, ev, deg) {
+  state.dbg = "k:" + key + " e:" + ev + " d:" + deg;
 }
 
-function enterHome() {
-  state.mode = "HOME";
-  resetDetection();
-  setVisibleSet(0, 1, 1, 0);
-}
-
-function enterDemo() {
-  state.mode = "DEMO";
-  resetDetection();
-  state.demoIdx = demoStartIndex();
-  state.samples = [];
-  const from = Math.max(0, state.demoIdx - Math.floor(CFG.DEMO_SEED_S / 5));
-  for (let i = from; i < state.demoIdx; i += 1) {
-    state.samples.push({ t: DEMO[i][0] * 1000, hr: DEMO[i][1] });
-  }
-  setVisibleSet(1, 0, 0, 1);
-  demoStep();
-}
-
-function enterLive() {
-  state.mode = "LIVE";
-  resetDetection();
-  state.stepBuf = [];
-  state.lastStep = 0;
-  setVisibleSet(1, 0, 0, 1);
+function onCrown(key, degree) {
   try {
-    if (!state.hrObj) {
-      state.hrObj = new HeartRate();
-      state.hrObj.onCurrentChange(() => {
-        const cur = state.hrObj.getCurrent();
-        if (cur && cur > 0) state.hr = cur;
-      });
+    showDebug("C" + key, "-", degree);
+    if (state.mode !== "HOME" || key !== KEY_HOME) return;
+    state.crownAcc += degree;
+    if (Math.abs(state.crownAcc) >= 8) {
+      state.sel = state.sel === 0 ? 1 : 0;
+      state.crownAcc = 0;
+      updateSelection();
     }
-    if (!state.stepObj) {
-      state.stepObj = new Step();
-      state.lastStep = state.stepObj.getCurrent();
-    }
-    if (!state.geoObj) {
-      state.geoObj = new Geolocation();
-      state.geoObj.onChange(onGeoChange);
-      state.geoObj.start();
-    }
-    render();
   } catch (e) {
-    logger.log("sensor error", e);
-    setText(ui.status, "SENSOR ERR");
-    setColor(ui.status, 0xff5555);
+    /* ignore */
+  }
+}
+
+function onPhysicalKey(key, keyEvent) {
+  try {
+    showDebug("K" + key, keyEvent, "");
+    if (keyEvent !== KEY_EVENT_CLICK) return false;
+    if (key === KEY_BACK) {
+      if (state.mode !== "HOME") {
+        enterHome();
+        return true;
+      }
+      return false;
+    }
+    if (key === KEY_UP || key === KEY_DOWN) {
+      if (state.mode === "HOME") {
+        state.sel = state.sel === 0 ? 1 : 0;
+        updateSelection();
+        return true;
+      }
+      return false;
+    }
+    if (key === KEY_HOME || key === KEY_SELECT) {
+      if (state.mode === "HOME") {
+        if (state.sel === 0) enterDemo();
+        else enterLive();
+        return true;
+      }
+    }
+    return false;
+  } catch (e) {
+    return false;
   }
 }
 
@@ -422,7 +576,7 @@ function cleanupSensors() {
     /* ignore */
   }
   try {
-    if (state.stepObj) state.stepObj.offChange && state.stepObj.offChange();
+    if (state.stepObj && state.stepObj.offChange) state.stepObj.offChange();
   } catch (e) {
     /* ignore */
   }
@@ -442,84 +596,32 @@ Page({
   },
   build() {
     createWidget(widget.FILL_RECT, { x: 0, y: 0, w: px(480), h: px(480), color: 0x000000 });
-
     createWidget(widget.TEXT, {
-      x: 0, y: px(26), w: px(480), h: px(38), color: 0xffffff, text_size: px(26),
+      x: 0, y: px(18), w: px(480), h: px(32), color: 0xffffff, text_size: px(22),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
       text: "HR TRUST GUARD",
     });
 
-    // main status widgets (hidden on home)
-    ui.hr = createWidget(widget.TEXT, {
-      x: 0, y: px(80), w: px(480), h: px(132), color: 0xffffff, text_size: px(110),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "--",
-    });
-    ui.cad = createWidget(widget.TEXT, {
-      x: 0, y: px(220), w: px(480), h: px(36), color: 0xbbbbbb, text_size: px(28),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "Cadence --",
-    });
-    ui.line = createWidget(widget.TEXT, {
-      x: 0, y: px(258), w: px(480), h: px(30), color: 0x777777, text_size: px(20),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "Δ --   pace --",
-    });
-    ui.status = createWidget(widget.TEXT, {
-      x: 0, y: px(296), w: px(480), h: px(54), color: 0x888888, text_size: px(36),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "STANDBY",
-    });
-    ui.hint = createWidget(widget.TEXT, {
-      x: 0, y: px(354), w: px(480), h: px(32), color: 0x999999, text_size: px(21),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "",
-    });
-    ui.rel = createWidget(widget.TEXT, {
-      x: 0, y: px(404), w: px(480), h: px(28), color: 0x777777, text_size: px(19),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "Reliability --   Lock 0:00",
-    });
-
-    // home widgets
-    ui.home1 = createWidget(widget.TEXT, {
-      x: px(30), y: px(104), w: px(420), h: px(88), color: 0xffffff, text_size: px(26),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
-      text: "A trust signal for\noptical heart rate",
-    });
-    ui.home2 = createWidget(widget.TEXT, {
-      x: px(30), y: px(196), w: px(420), h: px(54), color: 0xaaaaaa, text_size: px(21),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
-      text: "In the cold, HR can lock onto cadence.\nKnow when not to trust the number.",
-    });
-    ui.home3 = createWidget(widget.TEXT, {
-      x: px(30), y: px(368), w: px(420), h: px(48), color: 0x888888, text_size: px(19),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
-      text: "Live mode: HR + step-based cadence\nDemo: a real winter run replay",
-    });
-    ui.foot = createWidget(widget.TEXT, {
-      x: 0, y: px(430), w: px(480), h: px(24), color: 0x666666, text_size: px(16),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
-      text: "Not a medical device · on-device only",
-    });
-
-    // buttons
-    ui.btnDemo = createWidget(widget.BUTTON, {
-      x: px(90), y: px(248), w: px(300), h: px(56), radius: px(14),
-      text: "WATCH DEMO", text_size: px(24), color: 0x101820, normal_color: 0x66ccff,
-      press_color: 0x3aa6d8, click_func: () => enterDemo(),
-    });
-    ui.btnLive = createWidget(widget.BUTTON, {
-      x: px(90), y: px(314), w: px(300), h: px(44), radius: px(12),
-      text: "LIVE MODE", text_size: px(20), color: 0x101820, normal_color: 0x2a3b47,
-      press_color: 0x1d2b34, click_func: () => enterLive(),
-    });
-    ui.btnBack = createWidget(widget.BUTTON, {
-      x: px(170), y: px(436), w: px(140), h: px(34), radius: px(10),
-      text: "BACK", text_size: px(17), color: 0x101820, normal_color: 0x3a3a3a,
-      press_color: 0x2a2a2a, click_func: () => enterHome(),
-    });
-
-    enterHome();
+    createHomeGroup();
+    try {
+      onDigitalCrown({ callback: onCrown });
+      onKey({ callback: onPhysicalKey });
+    } catch (e) {
+      logger.log("interaction error", e);
+    }
     state.timer = setInterval(tick, 1000);
     logger.log("mini app build done");
   },
   onDestroy() {
     if (state.timer) clearInterval(state.timer);
+    try {
+      offDigitalCrown();
+      offKey();
+    } catch (e) {
+      /* ignore */
+    }
     cleanupSensors();
+    destroyGroup("home");
+    destroyGroup("main");
   },
 });
