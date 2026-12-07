@@ -5,8 +5,8 @@
     "appName": "HR Trust Guard",
     "appType": "app",
     "version": {
-      "code": 23,
-      "name": "0.9.7"
+      "code": 24,
+      "name": "0.9.8"
     },
     "icon": "icon.png",
     "vender": "huami",
@@ -15,7 +15,8 @@
   "permissions": [
     "data:user.hd.heart_rate",
     "data:user.hd.step",
-    "device:os.geolocation"
+    "device:os.geolocation",
+    "data:os.device.info"
   ],
   "runtime": {
     "apiVersion": {

@@ -5,6 +5,7 @@
 // press crown (or SELECT) to start, BACK returns to the home screen.
 import { createWidget, deleteWidget, widget, prop, align, text_style } from "@zos/ui";
 import { px, log } from "@zos/utils";
+import { getDeviceInfo, SCREEN_SHAPE_SQUARE } from "@zos/device";
 import { HeartRate, Step, Geolocation, Vibrator, VIBRATOR_SCENE_DURATION_LONG } from "@zos/sensor";
 import {
   onDigitalCrown,
@@ -21,6 +22,24 @@ import {
 import { DEMO } from "./demo_data";
 
 const logger = log.getLogger("hr-trust-guard-mini");
+
+// Square screens are taller than wide: centre the round-screen layout vertically.
+let V_OFFSET = 0;
+try {
+  const info = getDeviceInfo();
+  if (info && info.screenShape === SCREEN_SHAPE_SQUARE && info.width > 0) {
+    const scale = info.width / 480;
+    const designHeight = info.height / scale;
+    V_OFFSET = Math.max(0, (designHeight - 480) / 2);
+  }
+} catch (e) {
+  V_OFFSET = 0;
+}
+logger.log("screen", JSON.stringify(getDeviceInfo && getDeviceInfo()), "vOffset", V_OFFSET);
+
+function py(v) {
+  return px(v + V_OFFSET);
+}
 
 const CFG = {
   HR_MIN: 140,
@@ -273,7 +292,7 @@ function createButtons() {
     /* ignore */
   }
   ui.btnDemo = createWidget(widget.BUTTON, {
-    x: px(80), y: px(212), w: px(320), h: px(54), radius: px(16),
+    x: px(80), y: py(212), w: px(320), h: px(54), radius: px(16),
     text: "WATCH DEMO", text_size: px(25),
     color: selDemo ? 0x101820 : 0x8a98a3,
     normal_color: selDemo ? 0x66ccff : 0x1c2831,
@@ -281,7 +300,7 @@ function createButtons() {
     click_func: () => enterDemo(),
   });
   ui.btnLive = createWidget(widget.BUTTON, {
-    x: px(80), y: px(276), w: px(320), h: px(44), radius: px(14),
+    x: px(80), y: py(276), w: px(320), h: px(44), radius: px(14),
     text: "LIVE MODE", text_size: px(21),
     color: selDemo ? 0x8a98a3 : 0x101820,
     normal_color: selDemo ? 0x1c2831 : 0x66ccff,
@@ -295,17 +314,17 @@ function createButtons() {
 function createHomeGroup() {
   groups.home.push(
     createWidget(widget.TEXT, {
-      x: px(30), y: px(76), w: px(420), h: px(72), color: 0xffffff, text_size: px(23),
+      x: px(30), y: py(76), w: px(420), h: px(72), color: 0xffffff, text_size: px(23),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
       text: "A trust signal for\noptical heart rate",
     }),
     (ui.home2 = createWidget(widget.TEXT, {
-      x: px(30), y: px(152), w: px(420), h: px(46), color: 0xaaaaaa, text_size: px(18),
+      x: px(30), y: py(152), w: px(420), h: px(46), color: 0xaaaaaa, text_size: px(18),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
       text: "Cold can make HR lock onto cadence.\nKnow when not to trust the number.",
     })),
     (ui.foot = createWidget(widget.TEXT, {
-      x: 0, y: px(392), w: px(480), h: px(20), color: 0x666666, text_size: px(14),
+      x: 0, y: py(392), w: px(480), h: px(20), color: 0x666666, text_size: px(14),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
       text: "Rotate crown · press to start",
     })),
@@ -321,31 +340,31 @@ function updateSelection() {
 function createMainGroup() {
   groups.main.push(
     (ui.hr = createWidget(widget.TEXT, {
-      x: 0, y: px(54), w: px(480), h: px(118), color: 0xffffff, text_size: px(96),
+      x: 0, y: py(54), w: px(480), h: px(118), color: 0xffffff, text_size: px(96),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "--",
     })),
     (ui.cad = createWidget(widget.TEXT, {
-      x: 0, y: px(182), w: px(480), h: px(30), color: 0xbbbbbb, text_size: px(24),
+      x: 0, y: py(182), w: px(480), h: px(30), color: 0xbbbbbb, text_size: px(24),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "Cadence --",
     })),
     (ui.src = createWidget(widget.TEXT, {
-      x: 0, y: px(214), w: px(480), h: px(24), color: 0x66ccff, text_size: px(15),
+      x: 0, y: py(214), w: px(480), h: px(24), color: 0x66ccff, text_size: px(15),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "",
     })),
     (ui.line = createWidget(widget.TEXT, {
-      x: 0, y: px(240), w: px(480), h: px(24), color: 0x888888, text_size: px(18),
+      x: 0, y: py(240), w: px(480), h: px(24), color: 0x888888, text_size: px(18),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "Δ -- · pace --",
     })),
     (ui.status = createWidget(widget.TEXT, {
-      x: 0, y: px(274), w: px(480), h: px(44), color: 0x888888, text_size: px(32),
+      x: 0, y: py(274), w: px(480), h: px(44), color: 0x888888, text_size: px(32),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "STANDBY",
     })),
     (ui.hint = createWidget(widget.TEXT, {
-      x: 0, y: px(322), w: px(480), h: px(26), color: 0x999999, text_size: px(18),
+      x: 0, y: py(322), w: px(480), h: px(26), color: 0x999999, text_size: px(18),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "",
     })),
     (ui.rel = createWidget(widget.TEXT, {
-      x: 0, y: px(356), w: px(480), h: px(22), color: 0x777777, text_size: px(16),
+      x: 0, y: py(356), w: px(480), h: px(22), color: 0x777777, text_size: px(16),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "Rel -- · Lock 0:00",
     })),
   );
@@ -595,9 +614,9 @@ Page({
     logger.log("mini app onInit");
   },
   build() {
-    createWidget(widget.FILL_RECT, { x: 0, y: 0, w: px(480), h: px(480), color: 0x000000 });
+    createWidget(widget.FILL_RECT, { x: 0, y: 0, w: px(480), h: py(960), color: 0x000000 });
     createWidget(widget.TEXT, {
-      x: 0, y: px(18), w: px(480), h: px(32), color: 0xffffff, text_size: px(22),
+      x: 0, y: py(18), w: px(480), h: px(32), color: 0xffffff, text_size: px(22),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
       text: "HR TRUST GUARD",
     });
