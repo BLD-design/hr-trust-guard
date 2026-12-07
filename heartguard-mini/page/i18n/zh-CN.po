@@ -1,0 +1,65 @@
+msgid "home_tagline"
+msgstr "给光电心率的\n一个信任信号"
+
+msgid "home_sub"
+msgstr "低温下心率可能锁到步频上。\n知道什么时候不该相信这个数字。"
+
+msgid "btn_demo"
+msgstr "观看演示"
+
+msgid "btn_live"
+msgstr "实时模式"
+
+msgid "hint_rotate"
+msgstr "旋转表冠 · 按下开始"
+
+msgid "src_demo"
+msgstr "演示 · 真实冬跑回放"
+
+msgid "src_live"
+msgstr "实时 · 计步步频"
+
+msgid "src_live_gps"
+msgstr "实时 · 计步步频 · GPS 配速"
+
+msgid "st_normal"
+msgstr "数据正常"
+
+msgid "st_suspect"
+msgstr "核对脉搏"
+
+msgid "st_lock"
+msgstr "心率可能不准"
+
+msgid "st_standby"
+msgstr "待机"
+
+msgid "hint_keep"
+msgstr "按体感跑"
+
+msgid "hint_verify"
+msgstr "心率接近步频 — 核对 15 秒"
+
+msgid "hint_effort"
+msgstr "切换到体感 — 按体感跑"
+
+msgid "hint_wait"
+msgstr "等待心率与步频"
+
+msgid "cad_fmt"
+msgstr "步频 %s"
+
+msgid "cad_none"
+msgstr "步频 --"
+
+msgid "line_fmt"
+msgstr "Δ %s · 配速 %s"
+
+msgid "rel_fmt"
+msgstr "可信度 %s%% · 锁定 %s"
+
+msgid "rel_none"
+msgstr "可信度 -- · 锁定 0:00"
+
+msgid "sensor_err"
+msgstr "传感器错误"

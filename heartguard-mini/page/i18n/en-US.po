@@ -1,0 +1,65 @@
+msgid "home_tagline"
+msgstr "A trust signal for\noptical heart rate"
+
+msgid "home_sub"
+msgstr "Cold can make HR lock onto cadence.\nKnow when not to trust the number."
+
+msgid "btn_demo"
+msgstr "WATCH DEMO"
+
+msgid "btn_live"
+msgstr "LIVE MODE"
+
+msgid "hint_rotate"
+msgstr "Rotate crown · press to start"
+
+msgid "src_demo"
+msgstr "DEMO · REAL RUN REPLAY"
+
+msgid "src_live"
+msgstr "LIVE · STEP CADENCE"
+
+msgid "src_live_gps"
+msgstr "LIVE · STEP CADENCE · GPS PACE"
+
+msgid "st_normal"
+msgstr "DATA LOOKS OK"
+
+msgid "st_suspect"
+msgstr "CHECK PULSE"
+
+msgid "st_lock"
+msgstr "HR MAY BE WRONG"
+
+msgid "st_standby"
+msgstr "STANDBY"
+
+msgid "hint_keep"
+msgstr "Keep running by feel"
+
+msgid "hint_verify"
+msgstr "HR near cadence — verify 15s"
+
+msgid "hint_effort"
+msgstr "Switch to effort — run by feel"
+
+msgid "hint_wait"
+msgstr "Waiting for heart rate and cadence"
+
+msgid "cad_fmt"
+msgstr "Cadence %s"
+
+msgid "cad_none"
+msgstr "Cadence --"
+
+msgid "line_fmt"
+msgstr "Δ %s · pace %s"
+
+msgid "rel_fmt"
+msgstr "Rel %s%% · Lock %s"
+
+msgid "rel_none"
+msgstr "Rel -- · Lock 0:00"
+
+msgid "sensor_err"
+msgstr "SENSOR ERR"

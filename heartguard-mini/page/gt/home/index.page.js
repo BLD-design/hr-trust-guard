@@ -6,6 +6,7 @@
 import { createWidget, deleteWidget, widget, prop, align, text_style } from "@zos/ui";
 import { px, log } from "@zos/utils";
 import { getDeviceInfo, SCREEN_SHAPE_SQUARE } from "@zos/device";
+import { getText } from "@zos/i18n";
 import { HeartRate, Step, Geolocation, Vibrator, VIBRATOR_SCENE_STRONG_REMINDER } from "@zos/sensor";
 import {
   onDigitalCrown,
@@ -41,6 +42,17 @@ function py(v) {
   return px(v + V_OFFSET);
 }
 
+function t(key) {
+  try {
+    const args = [key].concat(Array.prototype.slice.call(arguments, 1));
+    const out = getText.apply(null, args);
+    if (out) return out;
+  } catch (e) {
+    /* ignore */
+  }
+  return key;
+}
+
 const CFG = {
   HR_MIN: 140,
   CAD_MIN: 150,
@@ -69,7 +81,7 @@ const state = {
   cad: 0,
   speed: 0,
   samples: [],
-  phase: "STANDBY",
+  phase: t("st_standby"),
   suspectSince: 0,
   lockCand: 0,
   lockEnter: 0,
@@ -191,7 +203,7 @@ function detect(now) {
   }
 
   if (!running) {
-    state.phase = "STANDBY";
+    state.phase = t("st_standby");
     state.suspectSince = 0;
     state.lockCand = 0;
     return;
@@ -238,41 +250,41 @@ function render() {
   if (state.phase === "LOCK") {
     setText(ui.hr, "--");
     setColor(ui.hr, 0xffb020);
-    setText(ui.status, "HR MAY BE WRONG");
+    setText(ui.status, t("st_lock"));
     setColor(ui.status, 0xffb020);
-    setText(ui.hint, "Switch to effort — run by feel");
+    setText(ui.hint, t("hint_effort"));
   } else if (state.phase === "SUSPECT") {
     setText(ui.hr, state.hr > 0 ? String(Math.round(state.hr)) : "--");
     setColor(ui.hr, 0xffffff);
-    setText(ui.status, "CHECK PULSE");
+    setText(ui.status, t("st_suspect"));
     setColor(ui.status, 0xffd24a);
-    setText(ui.hint, "HR near cadence — verify 15s");
+    setText(ui.hint, t("hint_verify"));
   } else if (state.phase === "NORMAL") {
     setText(ui.hr, state.hr > 0 ? String(Math.round(state.hr)) : "--");
     setColor(ui.hr, 0xffffff);
-    setText(ui.status, "DATA LOOKS OK");
+    setText(ui.status, t("st_normal"));
     setColor(ui.status, 0x7ed321);
-    setText(ui.hint, "Keep running by feel");
+    setText(ui.hint, t("hint_keep"));
   } else {
     setText(ui.hr, state.hr > 0 ? String(Math.round(state.hr)) : "--");
     setColor(ui.hr, 0xffffff);
-    setText(ui.status, "STANDBY");
+    setText(ui.status, t("st_standby"));
     setColor(ui.status, 0x888888);
-    setText(ui.hint, "Waiting for heart rate and cadence");
+    setText(ui.hint, t("hint_wait"));
   }
-  setText(ui.cad, state.cad > 0 ? "Cadence " + Math.round(state.cad) : "Cadence --");
+  setText(ui.cad, state.cad > 0 ? t("cad_fmt", Math.round(state.cad)) : t("cad_none"));
   const rel = reliability();
   const paceTxt = state.speed > 0.3 ? mmss(1000.0 / state.speed) : "--";
   if (state.mode === "DEMO") {
-    setText(ui.src, "DEMO · REAL RUN REPLAY");
+    setText(ui.src, t("src_demo"));
   } else {
-    setText(ui.src, state.speed > 0.3 ? "LIVE · STEP CADENCE · GPS PACE" : "LIVE · STEP CADENCE");
+    setText(ui.src, state.speed > 0.3 ? t("src_live_gps") : t("src_live"));
   }
   setText(
     ui.line,
-    "Δ " + (state.hr > 0 && state.cad > 0 ? Math.round(state.hr - state.cad) : "--") + " · pace " + paceTxt
+    t("line_fmt", state.hr > 0 && state.cad > 0 ? Math.round(state.hr - state.cad) : "--", paceTxt)
   );
-  setText(ui.rel, (rel == null ? "Rel --" : "Rel " + rel + "%") + " · Lock " + mmss(state.lockSec));
+  setText(ui.rel, rel == null ? t("rel_none") : t("rel_fmt", rel, mmss(state.lockSec)));
 }
 
 // ---------------- widgets ----------------
@@ -293,7 +305,7 @@ function createButtons() {
   }
   ui.btnDemo = createWidget(widget.BUTTON, {
     x: px(80), y: py(212), w: px(320), h: px(54), radius: px(16),
-    text: "WATCH DEMO", text_size: px(25),
+    text: t("btn_demo"), text_size: px(25),
     color: selDemo ? 0x101820 : 0x8a98a3,
     normal_color: selDemo ? 0x66ccff : 0x1c2831,
     press_color: selDemo ? 0x3aa6d8 : 0x2a3b47,
@@ -301,7 +313,7 @@ function createButtons() {
   });
   ui.btnLive = createWidget(widget.BUTTON, {
     x: px(80), y: py(276), w: px(320), h: px(44), radius: px(14),
-    text: "LIVE MODE", text_size: px(21),
+    text: t("btn_live"), text_size: px(21),
     color: selDemo ? 0x8a98a3 : 0x101820,
     normal_color: selDemo ? 0x1c2831 : 0x66ccff,
     press_color: selDemo ? 0x2a3b47 : 0x3aa6d8,
@@ -316,17 +328,17 @@ function createHomeGroup() {
     createWidget(widget.TEXT, {
       x: px(30), y: py(76), w: px(420), h: px(72), color: 0xffffff, text_size: px(23),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
-      text: "A trust signal for\noptical heart rate",
+      text: t("home_tagline"),
     }),
     (ui.home2 = createWidget(widget.TEXT, {
       x: px(30), y: py(152), w: px(420), h: px(46), color: 0xaaaaaa, text_size: px(18),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
-      text: "Cold can make HR lock onto cadence.\nKnow when not to trust the number.",
+      text: t("home_sub"),
     })),
     (ui.foot = createWidget(widget.TEXT, {
       x: 0, y: py(392), w: px(480), h: px(20), color: 0x666666, text_size: px(14),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
-      text: "Rotate crown · press to start",
+      text: t("hint_rotate"),
     })),
   );
   createButtons();
@@ -345,7 +357,7 @@ function createMainGroup() {
     })),
     (ui.cad = createWidget(widget.TEXT, {
       x: 0, y: py(182), w: px(480), h: px(30), color: 0xbbbbbb, text_size: px(24),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "Cadence --",
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: t("cad_none"),
     })),
     (ui.src = createWidget(widget.TEXT, {
       x: 0, y: py(214), w: px(480), h: px(24), color: 0x66ccff, text_size: px(15),
@@ -353,11 +365,11 @@ function createMainGroup() {
     })),
     (ui.line = createWidget(widget.TEXT, {
       x: 0, y: py(240), w: px(480), h: px(24), color: 0x888888, text_size: px(18),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "Δ -- · pace --",
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: t("line_fmt", "--", "--"),
     })),
     (ui.status = createWidget(widget.TEXT, {
       x: 0, y: py(274), w: px(480), h: px(44), color: 0x888888, text_size: px(32),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "STANDBY",
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: t("st_standby"),
     })),
     (ui.hint = createWidget(widget.TEXT, {
       x: 0, y: py(322), w: px(480), h: px(26), color: 0x999999, text_size: px(18),
@@ -365,7 +377,7 @@ function createMainGroup() {
     })),
     (ui.rel = createWidget(widget.TEXT, {
       x: 0, y: py(356), w: px(480), h: px(22), color: 0x777777, text_size: px(16),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "Rel -- · Lock 0:00",
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: t("rel_none"),
     })),
   );
 }
@@ -373,7 +385,7 @@ function createMainGroup() {
 // ---------------- modes ----------------
 
 function resetDetection() {
-  state.phase = "STANDBY";
+  state.phase = t("st_standby");
   state.samples = [];
   state.suspectSince = 0;
   state.lockCand = 0;
@@ -442,7 +454,7 @@ function enterLive() {
     render();
   } catch (e) {
     logger.log("sensor error", e);
-    setText(ui.status, "SENSOR ERR");
+    setText(ui.status, t("sensor_err"));
     setColor(ui.status, 0xff5555);
   }
 }
