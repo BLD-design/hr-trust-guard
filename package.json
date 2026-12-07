@@ -1,0 +1,5 @@
+{
+	"devDependencies": {
+		"@zeppos/zeus-cli": "^1.10.3"
+	}
+}

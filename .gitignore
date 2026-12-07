@@ -1,0 +1,26 @@
+# dependencies and local environment
+node_modules/
+.pnpm-store/
+.home/
+.tmp/
+.cache/
+.data/
+samples-tmp/
+.deps_dl/
+__pycache__/
+
+# build artifacts
+heartguard/dist/
+
+# logs, QR / simulator screenshots (regenerate locally)
+*.log
+docs/preview_*.png
+docs/simulator_*.png
+docs/desktop_now.png
+
+# local helper scripts with absolute paths
+env.ps1
+login.cmd
+preview.cmd
+preview_cheetah.cmd
+preview_balance3.cmd

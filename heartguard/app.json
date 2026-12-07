@@ -1,0 +1,82 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 1139729,
+    "appName": "HR Trust Guard",
+    "appType": "app",
+    "version": {
+      "code": 9,
+      "name": "0.7.1"
+    },
+    "icon": "icon.png",
+    "vender": "huami",
+    "description": "Detects optical heart-rate cadence lock during workouts",
+    "extType": "workout"
+  },
+  "permissions": [
+    "data:user.hd.heart_rate",
+    "data:user.hd.workout"
+  ],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "3.6",
+      "target": "3.6",
+      "minVersion": "3.6"
+    }
+  },
+  "targets": {
+    "gt": {
+      "module": {
+        "page": {
+          "pages": [
+            "page/gt/home/index.page"
+          ]
+        },
+        "data-widget": {
+          "widgets": [
+            {
+              "path": "data-widget/common/index",
+              "name": "Running Data Assistant",
+              "icon": "icon.png",
+              "window": {
+                "isPinned": 1
+              },
+              "runtime": {
+                "ability": [
+                  {
+                    "type": 1,
+                    "subType": []
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "platforms": [
+        {
+          "st": "r",
+          "dw": 480
+        },
+        {
+          "st": "s",
+          "dw": 390
+        }
+      ],
+      "designWidth": 480
+    }
+  },
+  "i18n": {
+    "en-US": {
+      "appName": "HR Trust Guard",
+      "data-widget": {
+        "widgets": [
+          {
+            "name": "HR Trust Guard"
+          }
+        ]
+      }
+    }
+  },
+  "defaultLanguage": "en-US"
+}
