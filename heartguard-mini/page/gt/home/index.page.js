@@ -6,7 +6,7 @@
 import { createWidget, deleteWidget, widget, prop, align, text_style } from "@zos/ui";
 import { px, log } from "@zos/utils";
 import { getDeviceInfo, SCREEN_SHAPE_SQUARE } from "@zos/device";
-import { HeartRate, Step, Geolocation, Vibrator, VIBRATOR_SCENE_DURATION_LONG } from "@zos/sensor";
+import { HeartRate, Step, Geolocation, Vibrator, VIBRATOR_SCENE_STRONG_REMINDER } from "@zos/sensor";
 import {
   onDigitalCrown,
   offDigitalCrown,
