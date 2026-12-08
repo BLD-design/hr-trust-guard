@@ -9,7 +9,8 @@ cd C:\Users\27670\Desktop\运动\zeppos\heartguard
 zeus build
 ```
 
-Output: `heartguard/dist/*.zab` — upload this file in the console.
+Output: `heartguard-mini/dist/1139729-HR_Trust_Guard-0.9.15-*.zab` — upload this file in the console.
+(The mini app build is the hackathon submission; the dual-form build in `heartguard/` is the post-competition release.)
 The `appId` inside the package must be **1139729** (already set in `app.json`).
 
 ## 2. Fields
@@ -20,7 +21,7 @@ The `appId` inside the package must be **1139729** (already set in `app.json`).
 | App name | HR Trust Guard |
 | Category | Workout Extension (automatic) |
 | Country / region | China (add more regions as needed) |
-| Version | 0.9.13 (read from package) |
+| Version | 0.9.15 (read from package) |
 | Supported devices | auto-detected from package |
 | Languages | English (en-US), Chinese (zh-CN) |
 | Icon | `store/icon-240.png` (240×240 PNG, transparent) |
