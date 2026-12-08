@@ -38,6 +38,7 @@ const state = {
   cad: 0,
   realCad: 0,
   speed: 0,
+  speedHist: [],
   lastDistKm: null,
   lastDistT: 0,
   samples: [],
@@ -80,7 +81,17 @@ function pollDistance() {
           const dv = (km - state.lastDistKm) * 1000;
           const dt = (now - state.lastDistT) / 1000;
           const v = dv / dt;
-          if (v > 0.5 && v < 8) state.speed = v;
+          if (v > 0.5 && v < 8) {
+            state.speedHist.push(v);
+            if (state.speedHist.length > 5) state.speedHist.shift();
+            const sorted = state.speedHist.slice().sort((a, b) => a - b);
+            const med = sorted[Math.floor(sorted.length / 2)];
+            if (sorted.length < 3) {
+              state.speed = med;
+            } else if (state.speed <= 0 || Math.abs(med - state.speed) / state.speed <= 0.4) {
+              state.speed = med;
+            }
+          }
         }
         state.lastDistKm = km;
         state.lastDistT = now;
@@ -126,8 +137,9 @@ function slope(now) {
 }
 
 function mmss(sec) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
+  const total = Math.max(0, Math.round(sec));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
   return m + ":" + (s < 10 ? "0" : "") + s;
 }
 
@@ -193,7 +205,7 @@ function render() {
     setColor(ui.delta, 0x66ccff);
   } else {
     if (state.phase === "SUSPECT") {
-      setText(ui.delta, "HR tracks cadence · pace " + paceTxt);
+      setText(ui.delta, "HR near cadence · pace " + paceTxt);
     } else {
       setText(ui.delta, "pace " + paceTxt);
     }
@@ -322,6 +334,7 @@ function tick() {
     if (state.realCad === 0 && state.ticks >= CFG.DEMO_STANDBY_TICKS) {
       state.demoOn = true;
       state.demoVibed = false;
+      state.speedHist = [];
       state.demoIdx = demoStartIndex();
       demoSeed(state.demoIdx);
       state.phase = "NORMAL";
@@ -377,7 +390,7 @@ DataWidget({
     });
 
     ui.delta = createWidget(widget.TEXT, {
-      x: 0, y: px(254), w: px(480), h: px(34), color: 0xaaaaaa, text_size: px(24),
+      x: 0, y: px(254), w: px(480), h: px(34), color: 0xaaaaaa, text_size: px(22),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "pace --",
     });
 
