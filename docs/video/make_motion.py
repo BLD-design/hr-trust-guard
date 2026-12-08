@@ -183,16 +183,16 @@ def frame_at(t):
     # ---------- scene 4: the app ----------
     elif t < 28.0:
         u = ease((t - 18.0) / 1.2)
-        ring = int(40 * (1 + 0.15 * math.sin(t * 8)))
-        d.ellipse([W // 2 - 330 - ring, 360 - ring, W // 2 + 330 + ring, 1020 + ring],
-                  outline=(30, 42, 54), width=6)
+        # soft disc behind the app frame, centred on (W/2, 570)
+        for rr, col in ((390, (12, 18, 24)), (370, (14, 21, 28)), (350, (16, 24, 32))):
+            d.ellipse([W // 2 - rr, 570 - rr, W // 2 + rr, 570 + rr], fill=col)
         gif = Image.open(ROOT / "store" / "demo-webp" / "HR-Trust-Guard-demo.gif")
         gif.seek(7 if t > 21.0 else 5)  # LOCK / CHECK PULSE frames of the final UI
-        img = gif.convert("RGBA").resize((640, 640))
-        mask = Image.new("L", (640, 640), 0)
-        ImageDraw.Draw(mask).ellipse([0, 0, 639, 639], fill=255)
+        img = gif.convert("RGBA").resize((700, 700))
+        mask = Image.new("L", (700, 700), 0)
+        ImageDraw.Draw(mask).ellipse([0, 0, 699, 699], fill=255)
         img.putalpha(mask)
-        alpha_paste(im, img, (W // 2 - 320, 250 + int(30 * (1 - u))), int(255 * u))
+        alpha_paste(im, img, (W // 2 - 350, 220 + int(30 * (1 - u))), int(255 * u))
         if t > 24.0:
             for j in range(3):
                 r = int(330 + 90 * ((t * 0.8 + j / 3) % 1))
@@ -200,18 +200,18 @@ def frame_at(t):
                 d.ellipse([W // 2 - r, 570 - r, W // 2 + r, 570 + r],
                           outline=(255, 163, 26, a), width=4)
         text_c(d, 170, "ONE CLEAR SIGNAL", 40, WHITE, bold=True)
-        make_caption(d, "HR Trust Guard: switch from heart rate to effort.")
+        make_caption(d, "HR Trust Guard: one clear signal — switch to effort.")
 
     # ---------- scene 5: the decision ----------
     elif t < 34.0:
         u = ease((t - 28.0) / 1.0)
-        cy = 560
+        cy = 650
         d.line([(W // 2 - 500, cy), (W // 2, cy)], fill=GREY, width=8)
-        d.line([(W // 2, cy), (W // 2 + 500, cy - 220)], fill=GREEN, width=8)
-        text_l(d, W // 2 - 500, cy + 40, "chase the number", 34, GREY)
-        text_l(d, W // 2 + 120, cy - 280, "run by feel", 34, GREEN)
-        text_c(d, 250, "IT DOES NOT FIX THE HEART RATE", 44, WHITE, bold=True)
-        text_c(d, 320, "IT FIXES THE DECISION", 44, GREEN, bold=True)
+        d.line([(W // 2, cy), (W // 2 + 500, cy - 210)], fill=GREEN, width=8)
+        text_l(d, W // 2 - 500, cy + 56, "chase the number", 34, GREY)
+        text_l(d, W // 2 + 330, cy - 250, "run by feel", 34, GREEN)
+        text_c(d, 210, "IT DOES NOT FIX THE HEART RATE", 42, WHITE, bold=True)
+        text_c(d, 280, "IT FIXES THE DECISION", 42, GREEN, bold=True)
         # heading already carries this line
 
     # ---------- scene 6: end card ----------
