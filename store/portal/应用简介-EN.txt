@@ -1,0 +1,5 @@
+Optical heart-rate sensors can lock onto your cadence during cold or high-cadence runs: the watch shows a heart rate that is actually your step rate. This "cadence lock" silently ruins training data - easy runs look like hard efforts, heart-rate-based plans stop making sense, and runners end up chasing numbers instead of listening to their body.
+
+HR Trust Guard does not try to correct your heart rate. It gives the runner a clear, stable trust signal: when heart rate keeps mirroring cadence while pace says otherwise, the app hides the heart-rate number and tells you to switch to effort. The alert is confirmed over 10-15 seconds and latched for at least 2 minutes, so it does not flicker. When opened outside a workout it replays a real winter run (clearly labelled DEMO) so the states can be inspected.
+
+Not a medical device.
