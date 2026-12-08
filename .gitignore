@@ -37,3 +37,7 @@ store/*.log
 docs/crop_candidates.png
 
 docs/bip6_*.png
+
+tools/.deps/
+tools/.deps_dl/
+tools/.frames/
