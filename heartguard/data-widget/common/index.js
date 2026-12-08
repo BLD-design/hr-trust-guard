@@ -50,6 +50,7 @@ const state = {
   recoverSince: 0,
   cooldownUntil: 0,
   lastVibe: 0,
+  vibrating: false,
   timer: null,
   hrObj: null,
   vb: null,
@@ -152,11 +153,20 @@ function vibrate(now) {
   state.lastVibe = now;
   try {
     if (!state.vb) state.vb = new Vibrator();
-    // Strong reminder: four high-intensity pulses in ~1.2 s.
-    // Decisive signal: once it fires, treat HR as unreliable and run by feel.
+    if (state.vibrating) state.vb.stop();
+    state.vibrating = true;
     state.vb.setMode(VIBRATOR_SCENE_STRONG_REMINDER);
     state.vb.start();
+    setTimeout(() => {
+      try {
+        if (state.vb) state.vb.stop();
+      } catch (e) {
+        /* ignore */
+      }
+      state.vibrating = false;
+    }, 1400);
   } catch (e) {
+    state.vibrating = false;
     logger.log("vibrate err", e);
   }
 }
@@ -433,6 +443,11 @@ DataWidget({
   onInit() {},
   onDestroy() {
     if (state.timer) clearInterval(state.timer);
+    try {
+      if (state.vb) state.vb.stop();
+    } catch (e) {
+      /* ignore */
+    }
     try {
       if (state.hrObj) state.hrObj.offCurrentChange();
     } catch (e) {

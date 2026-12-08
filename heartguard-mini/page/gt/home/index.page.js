@@ -90,6 +90,7 @@ const state = {
   recoverSince: 0,
   cooldownUntil: 0,
   lastVibe: 0,
+  vibrating: false,
   vibed: false,
   ticks: 0,
   timer: null,
@@ -147,14 +148,26 @@ function mmss(sec) {
 }
 
 function vibrate(now) {
+  // One long vibration per mode session; no repeats while the alert persists.
   if (state.vibed) return;
   state.vibed = true;
   state.lastVibe = now;
   try {
     if (!state.vb) state.vb = new Vibrator();
-    state.vb.setMode(VIBRATOR_SCENE_DURATION_LONG);
+    if (state.vibrating) state.vb.stop();
+    state.vibrating = true;
+    state.vb.setMode(VIBRATOR_SCENE_STRONG_REMINDER);
     state.vb.start();
+    setTimeout(() => {
+      try {
+        if (state.vb) state.vb.stop();
+      } catch (e) {
+        /* ignore */
+      }
+      state.vibrating = false;
+    }, 1400);
   } catch (e) {
+    state.vibrating = false;
     logger.log("vibrate err", e);
   }
 }
@@ -655,6 +668,11 @@ Page({
   },
   onDestroy() {
     if (state.timer) clearInterval(state.timer);
+    try {
+      if (state.vb) state.vb.stop();
+    } catch (e) {
+      /* ignore */
+    }
     try {
       offDigitalCrown();
       offKey();
