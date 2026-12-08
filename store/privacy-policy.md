@@ -21,8 +21,11 @@ No data is retained after a workout ends. The app does not write workout data to
 
 **Permissions**
 
-- `data:user.hd.heart_rate` — read the optical heart-rate sensor while the extension is running.
-- `data:user.hd.workout` — read live workout data (cadence, distance, pace/speed) while a workout is running.
+- `data:user.hd.heart_rate` — read the optical heart-rate sensor while the app is running.
+- `data:user.hd.workout` — read live workout data (cadence, distance, pace/speed) when running as a Workout Extension.
+- `data:user.hd.step` — read the step counter to estimate cadence in the standalone Mini Program mode.
+- `device:os.geolocation` — read GPS position to estimate pace in the standalone Mini Program mode (only while the app is open).
+- `data:os.device.info` — read screen shape and size to adapt the layout to round and square screens.
 
 **Not a medical device**
 
@@ -59,8 +62,11 @@ HR Trust Guard 是运行在 Zepp OS 手表上的运动扩展程序，所有计�
 
 **权限说明**
 
-- `data:user.hd.heart_rate`：扩展运行时读取光学心率。
-- `data:user.hd.workout`：运动进行中读取实时运动数据（步频、距离、配速/速度）。
+- `data:user.hd.heart_rate`：应用运行时读取光学心率。
+- `data:user.hd.workout`：以运动扩展形式运行时读取实时运动数据（步频、距离、配速/速度）。
+- `data:user.hd.step`：独立小程序模式下读取计步器，用于估算步频。
+- `device:os.geolocation`：独立小程序模式下读取 GPS 位置，用于估算配速（仅在应用打开时）。
+- `data:os.device.info`：读取屏幕形状与尺寸，用于适配圆屏与方形屏。
 
 **非医疗设备**
 

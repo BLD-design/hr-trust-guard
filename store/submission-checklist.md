@@ -20,11 +20,11 @@ The `appId` inside the package must be **1139729** (already set in `app.json`).
 | App name | HR Trust Guard |
 | Category | Workout Extension (automatic) |
 | Country / region | China (add more regions as needed) |
-| Version | 0.8.5 (read from package) |
+| Version | 0.9.13 (read from package) |
 | Supported devices | auto-detected from package |
 | Languages | English (en-US), Chinese (zh-CN) |
 | Icon | `store/icon-240.png` (240×240 PNG, transparent) |
-| Screenshots | `store/screenshots/01..04*.png` (360×360 PNG, transparent) |
+| Screenshots | `store/screenshots/01..05*.png` (360×360 PNG, transparent) |
 | Privacy statement | paste text from `store/privacy-policy.md` |
 | Calling permissions | Heart rate (`data:user.hd.heart_rate`), Workout data (`data:user.hd.workout`) |
 | SDK included | No |
@@ -37,7 +37,9 @@ The `appId` inside the package must be **1139729** (already set in `app.json`).
 - [x] 3+ screenshots (we have 4: normal / check pulse / lock / lock timer)
 - [x] Privacy policy covers data access, use, sharing, retention
 - [x] No SDK included
-- [ ] Final package built from the version that passed the last field test
+- [x] Final package built from the version that passed the last field test (v0.9.13 dual-form)
+- [x] Verified on round (Cheetah Pro) and square (Bip 6, Cheetah Square) screens
+- [x] English + Chinese UI verified
 - [ ] Review copy: "Demo replay clearly labelled" — mention that screenshots show the DEMO replay mode
 
 ## 4. Review notes (optional, put in the review comment)
