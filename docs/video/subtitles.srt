@@ -1,0 +1,30 @@
+1
+00:00:00,500 --> 00:00:04,800
+Winter. Minus fifteen.
+Your watch says your heart rate is one sixty-five.
+
+2
+00:00:05,200 --> 00:00:11,800
+But my pulse was one thirty-five.
+The optical sensor had locked onto my cadence —
+a false reading, dressed up as data.
+
+3
+00:00:12,200 --> 00:00:17,800
+Cadence lock. It happens in the cold,
+at high step rates. Most watches never tell you.
+
+4
+00:00:18,200 --> 00:00:27,800
+HR Trust Guard does. It waits ten seconds,
+then fifteen more — and shows one clear signal:
+switch to effort.
+
+5
+00:00:28,200 --> 00:00:35,800
+It doesn't fix your heart rate.
+It fixes your decision.
+
+6
+00:00:36,200 --> 00:00:41,500
+HR Trust Guard. Run by feel.
