@@ -83,3 +83,38 @@ Export 1920×1080, 24–30 fps, H.264, **≤ 20 MB** (about 4 Mbps for 36 s).
 - Keep the same palette in every prompt; consistency matters more than detail.
 - No watermark: use a paid plan or the platform's clean export.
 - If a generation includes any text/numbers, discard it and regenerate — do not try to fix in edit.
+
+## Reference assets (feed these into the tool)
+
+These are the real assets to give the AI tool as references / overlays.
+Do **not** let the tool regenerate any text or numbers; composite these PNGs instead.
+
+| File | Use in shot | Notes |
+|---|---|---|
+| `ai-assets/bpm-169.png` | 1 | 169 bpm number, transparent |
+| `ai-assets/chart-hr-cadence.png` | 2 | real 2026-12-08 data: orange HR rising toward flat cyan cadence |
+| `ai-assets/chart-hr-cadence-transparent.png` | 2 | same chart without background, for compositing |
+| `ai-assets/label-cadence-lock.png` | 2 | "CADENCE LOCK" label |
+| `ai-assets/ui-check-pulse-1000.png` | 3 | real app screen, circular, transparent outside |
+| `ai-assets/ui-lock-1000.png` | 3 | real app screen (HR MAY BE WRONG) |
+| `ai-assets/label-chase-number.png` | 4 | grey label |
+| `ai-assets/label-run-by-feel.png` | 4 | green label |
+| `ai-assets/algorithm-diagram.png` | 4 | HR + cadence + pace -> state machine -> trust signal |
+| `ai-assets/code-snippet.png` | 4 | real detection code excerpt (transparent) |
+| `ai-assets/logo-wordmark.png` | 1/4 | brand wordmark |
+| `docs/video/end-card.png` | end | closing card |
+
+### Instruction to paste into the AI tool
+
+```
+Use the uploaded reference images as the source of truth for all text, numbers, charts and UI.
+Do not generate or restyle any text or numbers; keep them exactly as in the reference PNGs.
+Generate only the background, camera movement and particle/light effects.
+Aspect ratio 16:9, 1920x1080, no watermark, no extra text, no logos, no watch faces.
+Dark navy (#0A0F14) palette with orange (#FFA31A) and cyan (#66CCFF) accents.
+```
+
+### Consistency tip
+
+If the tool supports image-to-video, animate each reference PNG itself (slow push-in / parallax)
+instead of text-to-video; this guarantees the UI and numbers stay identical to the real app.
