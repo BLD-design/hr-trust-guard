@@ -5,8 +5,8 @@
     "appName": "HR Trust Guard",
     "appType": "app",
     "version": {
-      "code": 31,
-      "name": "0.9.15"
+      "code": 32,
+      "name": "0.9.16"
     },
     "icon": "icon.png",
     "vender": "huami",
