@@ -1,7 +1,7 @@
 1
 00:00:00,800 --> 00:00:05,800
 Winter. Minus fifteen.
-Your watch says one sixty-nine.
+Your watch says one sixty-nine beats per minute.
 
 2
 00:00:06,500 --> 00:00:13,500
