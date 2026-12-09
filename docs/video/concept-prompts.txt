@@ -1,0 +1,59 @@
+# 静态概念图提示词（用于豆包/即梦等出图，16:9，无文字）
+
+统一风格前缀（每条都加）：
+```
+minimal dark sci-fi sports concept art, deep navy black background, glowing orange (#FFA31A)
+and cyan (#66CCFF) accents, thin luminous lines, subtle snow particles, cinematic lighting,
+wide 16:9 composition, 1920x1080 or larger, no text, no letters, no numbers, no logos,
+no watermark, no user interface
+```
+
+Negative prompt：
+```
+text, letters, words, numbers, captions, logos, watermark, UI, charts, people, faces,
+clutter, low resolution, blurry, distorted perspective
+```
+
+## 图 1 · 冰封跑道（俯视）
+```
+Aerial view of a frozen oval running track at night, glowing blue lane lines tracing the oval,
+light snow drifting, warm orange glow on the distant horizon, empty and silent, cinematic,
+wide 16:9, no text
+```
+用途：开场主背景（169 bpm 叠在中间）
+
+## 图 2 · 冰封跑道（低角度引线）
+```
+Low angle along a frozen running track at night, luminous lane lines leading to the horizon,
+snow particles, deep navy and black palette, faint orange rim light, cinematic depth, wide 16:9, no text
+```
+用途：备用开场 / 结尾空镜
+
+## 图 3 · 双线汇合（抽象）
+```
+Abstract data visualization in a dark void: two thin luminous ribbons, one orange and one cyan,
+flowing through space and slowly merging into one glowing line, particles, cinematic, wide 16:9, no text
+```
+用途：镜头二背景（心率/步频曲线叠加）
+
+## 图 4 · 科技网格 + 中央圆形留白
+```
+Minimal dark tech grid floor in perspective, an empty circular spotlight area in the centre of
+the frame with a thin glowing orange ring, soft blue haze, particles, wide 16:9, no text
+```
+用途：镜头三背景（App 界面放在中央圆内）
+
+## 图 5 · 分叉光路
+```
+A single luminous line splitting into two paths in dark space, one path fading grey and the other
+glowing green, particles along the lines, minimal, cinematic, wide 16:9, no text
+```
+用途：镜头四背景（chase the number / run by feel）
+
+## 出图要求
+
+- 尺寸：**16:9，1920×1080 或更高**（豆包常见 1664×936 / 2048×1152 都可以）
+- 每张图最多试 2–3 次，挑构图干净的
+- 重要：**画面中间/上方留出干净空区**，后面要叠文字和 UI
+- 不要人物、不要手表、不要界面、不要任何文字
+- 生成后放回 `概念图` 文件夹，命名 `concept-01.png` … `concept-05.png`
