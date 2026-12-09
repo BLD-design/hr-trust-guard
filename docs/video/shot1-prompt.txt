@@ -1,0 +1,27 @@
+SHOT 1 — FROZEN TRACK (background only, no text)
+
+== Text-to-video prompt ==
+Slow orbital drone shot over a frozen oval running track at night, viewed from above,
+the track glows faintly blue, thin rings of light trace the lanes, light snow particles drifting,
+deep navy and black palette with a warm orange rim light on the horizon, minimal, empty, cinematic,
+very slow and smooth camera movement, steady speed, no morphing, no flicker,
+16:9, 1920x1080, 8 seconds
+
+== Negative prompt ==
+text, letters, words, numbers, captions, logos, watermark, watch UI, app interface, charts,
+graphs, faces, hands, people, buildings, clutter, flicker, morphing, distorted lines,
+low resolution, fast camera, shaking
+
+== If the tool supports image-to-video (preferred) ==
+Upload: 参考图-冰封跑道.png
+Instruction:
+Animate this image with a very slow, smooth camera push-in and a subtle orbital drift.
+Keep the composition, colours and lighting identical to the reference.
+Do not add any text, numbers, objects or people. No morphing, no flicker.
+8 seconds, 1920x1080, 24 fps.
+
+== Output ==
+- File: ai-bg-01-v2.mp4
+- 1920x1080, 16:9, 24 or 30 fps, 8 seconds
+- No text, no numbers, no logo, no watermark
+- Background only — we will add the 169 bpm and captions in post
