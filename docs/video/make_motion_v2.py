@@ -149,9 +149,9 @@ def frame_at(t):
     if t < 6.0:
         bg = kb(bg_track, t / 6.0, zoom=0.09)
         im = bg.convert("RGBA")
-        paste(im, bpm, ((W - bpm.width) / 2, 330), fade(t, 0.6, 5.6))
-        paste(im, logo, ((W - logo.width) / 2, 120), 0.85 * fade(t, 0.4, 5.7))
-        caption(im, "Your watch says your heart rate is 169.", fade(t, 1.0, 5.7))
+        paste(im, bpm, ((W - bpm.width) / 2, 330), fade(t, 1.2, 5.6))
+        paste(im, logo, ((W - logo.width) / 2, 120), 0.85 * fade(t, 1.0, 5.7))
+        caption(im, "Your watch says your heart rate is 169.", fade(t, 1.9, 5.8))
 
     # 6-14 s: watch 165 vs pulse 135 (clear comparison from v1)
     elif t < 14.0:
