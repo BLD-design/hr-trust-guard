@@ -322,7 +322,7 @@ function createButtons() {
     /* ignore */
   }
   ui.btnDemo = createWidget(widget.BUTTON, {
-    x: px(80), y: py(212), w: px(320), h: px(54), radius: px(16),
+    x: px(80), y: py(246), w: px(320), h: px(54), radius: px(16),
     text: t("btn_demo"), text_size: px(25),
     color: selDemo ? 0x101820 : 0x8a98a3,
     normal_color: selDemo ? 0x66ccff : 0x1c2831,
@@ -330,7 +330,7 @@ function createButtons() {
     click_func: () => enterDemo(),
   });
   ui.btnLive = createWidget(widget.BUTTON, {
-    x: px(80), y: py(276), w: px(320), h: px(44), radius: px(14),
+    x: px(80), y: py(308), w: px(320), h: px(44), radius: px(14),
     text: t("btn_live"), text_size: px(21),
     color: selDemo ? 0x8a98a3 : 0x101820,
     normal_color: selDemo ? 0x1c2831 : 0x66ccff,
@@ -344,12 +344,12 @@ function createButtons() {
 function createHomeGroup() {
   groups.home.push(
     createWidget(widget.TEXT, {
-      x: px(30), y: py(76), w: px(420), h: px(72), color: 0xffffff, text_size: px(23),
+      x: px(30), y: py(92), w: px(420), h: px(72), color: 0xffffff, text_size: px(23),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
       text: t("home_tagline"),
     }),
     (ui.home2 = createWidget(widget.TEXT, {
-      x: px(30), y: py(152), w: px(420), h: px(46), color: 0xaaaaaa, text_size: px(18),
+      x: px(30), y: py(174), w: px(420), h: px(46), color: 0xaaaaaa, text_size: px(18),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
       text: t("home_sub"),
     })),
