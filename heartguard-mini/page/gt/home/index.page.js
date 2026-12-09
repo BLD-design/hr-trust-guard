@@ -353,11 +353,7 @@ function createHomeGroup() {
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
       text: t("home_sub"),
     })),
-    (ui.foot = createWidget(widget.TEXT, {
-      x: 0, y: py(392), w: px(480), h: px(20), color: 0x666666, text_size: px(14),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
-      text: t("hint_rotate"),
-    })),
+
   );
   createButtons();
 }
