@@ -188,7 +188,7 @@ function detect(now) {
   const delta = c > 0 ? Math.abs(h - c) : 999;
   const sl = slope(now);
   const pace = state.speed > 0.3 ? 1000.0 / state.speed : null;
-  const running = c >= CFG.CAD_MIN && h >= CFG.HR_MIN;
+  const running = c >= CFG.CAD_MIN;
   const paceOk = pace == null || pace >= CFG.PACE_SLOW;
 
   if (state.phase === "LOCK") {
@@ -207,6 +207,14 @@ function detect(now) {
 
   if (!running) {
     state.phase = t("st_standby");
+    state.suspectSince = 0;
+    state.lockCand = 0;
+    return;
+  }
+
+  // Cadence says the runner is moving; a low heart rate just means easy effort.
+  if (h < CFG.HR_MIN) {
+    state.phase = "EASY";
     state.suspectSince = 0;
     state.lockCand = 0;
     return;
@@ -263,6 +271,12 @@ function render() {
     setText(ui.status, t("st_suspect"));
     setColor(ui.status, 0xffd24a);
     setText(ui.hint, t("hint_verify"));
+  } else if (state.phase === "EASY") {
+    setText(ui.hr, state.hr > 0 ? String(Math.round(state.hr)) : "--");
+    setColor(ui.hr, 0xffffff);
+    setText(ui.status, t("st_easy"));
+    setColor(ui.status, 0x66ccff);
+    setText(ui.hint, t("hint_easy"));
   } else if (state.phase === "NORMAL") {
     setText(ui.hr, state.hr > 0 ? String(Math.round(state.hr)) : "--");
     setColor(ui.hr, 0xffffff);

@@ -31,6 +31,12 @@ msgstr "核对脉搏"
 msgid "st_lock"
 msgstr "心率可能不准"
 
+msgid "st_easy"
+msgstr "轻松跑"
+
+msgid "hint_easy"
+msgstr "心率偏低，无需报警"
+
 msgid "st_standby"
 msgstr "待机"
 

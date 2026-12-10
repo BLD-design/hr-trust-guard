@@ -31,6 +31,12 @@ msgstr "CHECK PULSE"
 msgid "st_lock"
 msgstr "HR MAY BE WRONG"
 
+msgid "st_easy"
+msgstr "EASY EFFORT"
+
+msgid "hint_easy"
+msgstr "HR below 140 · no alert needed"
+
 msgid "st_standby"
 msgstr "STANDBY"
 
