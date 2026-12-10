@@ -18,7 +18,7 @@ Two forms, one codebase:
 
 Calibrated on 3 labelled winter runs with manual pulse checks every 8–10 minutes (Harbin, December 2026, about −10 to −15 °C). We deliberately flag only the cadence-proximity pattern; borderline discrepancies are left unflagged to avoid false alarms. Not a medical device.
 
-Round and square screens verified; English and Chinese; no account, no network, no SDK, no data collection. Open source: github.com/BLD-design/hr-trust-guard
+At low intensity (heart rate below 140) it shows EASY EFFORT instead of an alert, so easy runs are never treated as a sensor problem. Round and square screens verified; English and Chinese; no account, no network, no SDK, no data collection. Open source: github.com/BLD-design/hr-trust-guard
 
 ## Full description (Chinese — paste into the portal)
 
@@ -32,4 +32,4 @@ HR Trust Guard 不做心率校正，它给跑者的是一条**信任信号**。�
 
 基于 3 次带标签的冬跑校准，每 8–10 分钟手动摸脉搏核对（哈尔滨，2026 年 12 月，约 −10 至 −15 °C）。我们刻意只对"心率贴近步频"的模式报警，边界情况不报警，以减少误报。非医疗设备。
 
-已验证圆屏与方屏；支持中英文；不联网、不上传 健康数据、不需要账号、不集成 SDK。开源地址：github.com/BLD-design/hr-trust-guard
+低强度时（心率低于 140）显示“轻松跑”，不会把轻松跑误判为传感器异常。已验证圆屏与方屏；支持中英文；不联网、不上传 健康数据、不需要账号、不集成 SDK。开源地址：github.com/BLD-design/hr-trust-guard
