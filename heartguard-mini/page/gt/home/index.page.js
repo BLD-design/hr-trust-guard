@@ -461,6 +461,7 @@ function enterLive() {
   state.cadHist = [];
   state.lastStep = 0;
   state.gpsSpeed = 0;
+  state.gpsHist = [];
   createMainGroup();
   try {
     if (!state.hrObj) {
@@ -522,12 +523,15 @@ function onGeoChange() {
     const lon = state.geoObj.getLongitude();
     const now = Date.now();
     if (isNaN(lat) || isNaN(lon)) return;
-    if (state.lastLat != null && now - state.lastGpsT >= 800) {
+    if (state.lastLat != null && now - state.lastGpsT >= 1500) {
       const dist = haversine(state.lastLat, state.lastLon, lat, lon);
       const dt = (now - state.lastGpsT) / 1000;
       const v = dist / dt;
-      if (v > 0.4 && v < 8) {
-        state.gpsSpeed = state.gpsSpeed > 0 ? state.gpsSpeed * (1 - CFG.GPS_SMOOTH) + v * CFG.GPS_SMOOTH : v;
+      if (v > 0.5 && v < 6.0) {
+        state.gpsHist.push(v);
+        if (state.gpsHist.length > 7) state.gpsHist.shift();
+        const sorted = state.gpsHist.slice().sort((a, b) => a - b);
+        state.gpsSpeed = sorted[Math.floor(sorted.length / 2)];
       }
     }
     state.lastLat = lat;

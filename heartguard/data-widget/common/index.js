@@ -39,6 +39,7 @@ const state = {
   realCad: 0,
   speed: 0,
   speedHist: [],
+  distHist: [],
   lastDistKm: null,
   lastDistT: 0,
   samples: [],
@@ -78,19 +79,18 @@ function pollDistance() {
         const km = parseFloat(arr && arr[0] && arr[0].distance);
         const now = Date.now();
         if (isNaN(km) || km < 0) return;
-        if (state.lastDistKm != null && now - state.lastDistT > 1000) {
-          const dv = (km - state.lastDistKm) * 1000;
-          const dt = (now - state.lastDistT) / 1000;
-          const v = dv / dt;
-          if (v > 0.5 && v < 8) {
-            state.speedHist.push(v);
-            if (state.speedHist.length > 5) state.speedHist.shift();
-            const sorted = state.speedHist.slice().sort((a, b) => a - b);
-            const med = sorted[Math.floor(sorted.length / 2)];
-            if (sorted.length < 3) {
-              state.speed = med;
-            } else if (state.speed <= 0 || Math.abs(med - state.speed) / state.speed <= 0.4) {
-              state.speed = med;
+        state.distHist.push({ t: now, km });
+        if (state.distHist.length > 10) state.distHist.shift();
+        if (state.distHist.length >= 3) {
+          const first = state.distHist[0];
+          const dt = (now - first.t) / 1000;
+          if (dt >= 8) {
+            const v = ((km - first.km) * 1000) / dt;
+            if (v > 0.5 && v < 6.0) {
+              state.speedHist.push(v);
+              if (state.speedHist.length > 5) state.speedHist.shift();
+              const sorted = state.speedHist.slice().sort((a, b) => a - b);
+              state.speed = sorted[Math.floor(sorted.length / 2)];
             }
           }
         }
@@ -345,6 +345,7 @@ function tick() {
       state.demoOn = true;
       state.demoVibed = false;
       state.speedHist = [];
+  state.distHist = [];
       state.demoIdx = demoStartIndex();
       demoSeed(state.demoIdx);
       state.phase = "NORMAL";
@@ -380,7 +381,7 @@ function tick() {
 
 DataWidget({
   init() {
-    logger.log("v0.9.12 widget init start");
+    logger.log("v1.0.3 widget init start");
     createWidget(widget.FILL_RECT, { x: 0, y: 0, w: px(480), h: px(480), color: 0x000000 });
 
     createWidget(widget.TEXT, {
@@ -435,7 +436,7 @@ DataWidget({
     }
 
     state.timer = setInterval(tick, 1000);
-    logger.log("v0.9.12 widget init done");
+    logger.log("v1.0.3 widget init done");
   },
   build() {
     this.init();
