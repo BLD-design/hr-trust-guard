@@ -194,6 +194,12 @@ function render() {
     setText(ui.status, "CHECK PULSE");
     setColor(ui.status, 0xffd24a);
     setText(ui.hint, "HR near cadence — verify 15s");
+  } else if (state.phase === "EASY") {
+    setText(ui.hr, state.hr > 0 ? String(Math.round(state.hr)) : "--");
+    setColor(ui.hr, 0xffffff);
+    setText(ui.status, "EASY EFFORT");
+    setColor(ui.status, 0x66ccff);
+    setText(ui.hint, "HR below 140 · no alert needed");
   } else if (state.phase === "NORMAL") {
     setText(ui.hr, state.hr > 0 ? String(Math.round(state.hr)) : "--");
     setColor(ui.hr, 0xffffff);
@@ -234,7 +240,7 @@ function detect(now) {
   const delta = c > 0 ? Math.abs(h - c) : 999;
   const sl = slope(now);
   const pace = state.speed > 0.3 ? 1000.0 / state.speed : null;
-  const running = c >= CFG.CAD_MIN && h >= CFG.HR_MIN;
+  const running = c >= CFG.CAD_MIN;
 
   if (state.phase === "LOCK") {
     state.lockSec += 1;
@@ -253,6 +259,13 @@ function detect(now) {
 
   if (!running) {
     state.phase = "STANDBY";
+    state.suspectSince = 0;
+    state.lockCand = 0;
+    return;
+  }
+
+  if (h < CFG.HR_MIN) {
+    state.phase = "EASY";
     state.suspectSince = 0;
     state.lockCand = 0;
     return;
@@ -381,7 +394,7 @@ function tick() {
 
 DataWidget({
   init() {
-    logger.log("v1.0.3 widget init start");
+    logger.log("v1.0.4 widget init start");
     createWidget(widget.FILL_RECT, { x: 0, y: 0, w: px(480), h: px(480), color: 0x000000 });
 
     createWidget(widget.TEXT, {
@@ -436,7 +449,7 @@ DataWidget({
     }
 
     state.timer = setInterval(tick, 1000);
-    logger.log("v1.0.3 widget init done");
+    logger.log("v1.0.4 widget init done");
   },
   build() {
     this.init();
