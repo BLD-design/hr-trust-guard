@@ -118,6 +118,8 @@ Reliability is a live indicator only: `100 − 4 × (18 − |HR − cadence|)`, 
 
 When the standalone app is opened without workout data it replays a real winter run (2026-12-07, 7.14 km, about −10 °C). The screen is clearly labelled **DEMO · REAL RUN REPLAY**.
 
+In the dual-form extension the replay is entered automatically after ~10 s without cadence data (opened outside a workout). If real cadence then arrives — e.g. an outdoor run was started just before GPS/cadence were ready — it leaves the replay and switches to live on the next tick; it does not stay in DEMO for the rest of the workout.
+
 | DATA LOOKS OK | CHECK PULSE | HR MAY BE WRONG |
 |---|---|---|
 | ![normal](docs/screenshots/demo/1-normal-data-looks-ok.png) | ![suspect](docs/screenshots/demo/2-suspect-check-pulse.png) | ![lock](docs/screenshots/demo/3-lock-hr-may-be-wrong.png) |

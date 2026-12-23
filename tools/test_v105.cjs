@@ -88,7 +88,7 @@ function loadExtension(locale, brokenI18n) {
   let src = stripImports(fs.readFileSync(EXT, "utf8"));
   const cut = src.indexOf("DataWidget({");
   if (cut < 0) throw new Error("DataWidget marker missing");
-  src = src.slice(0, cut) + "\n;globalThis.__T = { state, CFG, detect, slope, reliability, render, ui, vibrate, demoStep, resetDemoSession, demoStartIndex };\n";
+  src = src.slice(0, cut) + "\n;globalThis.__T = { state, CFG, detect, slope, reliability, render, ui, vibrate, demoStep, tick, resetDemoSession, resetLiveSession, demoStartIndex };\n";
   const po = parsePo(path.join(EXT_I18N, locale === "zh" ? "zh-CN.po" : "en-US.po"));
   const stats = { vibStarts: 0, vibModes: [], vibStops: 0, logs: [] };
   const sandbox = Object.assign({}, common, {
@@ -398,6 +398,33 @@ function main() {
     }
     ok(mSawLock, "mini second DEMO pass reaches LOCK again");
     ok(mSawNormal, "mini second DEMO pass leaves LOCK normally");
+  }
+  // ---------- extension: auto DEMO must yield to real cadence (outdoor run start bug) ----------
+  {
+    const { T } = loadExtension("en", false);
+    section("extension: auto DEMO yields to live cadence");
+    // (a) No workout data at tick 10 -> DEMO starts (existing preview behaviour).
+    T.state.ticks = 9;
+    T.state.demoOn = false;
+    T.state.realCad = 0;
+    T.tick();
+    ok(T.state.demoOn === true, "no cadence at tick 10 still enters DEMO (preview behaviour kept)");
+    ok(T.ui.delta._text.includes("DEMO"), "DEMO label shown while replaying");
+    // (b) Real cadence arrives -> leave DEMO immediately, no DEMO label, live HR restored.
+    T.state.realCad = 170;
+    T.state.realHr = 150;
+    T.state.speedHist = [];
+    T.tick();
+    eq(T.state.demoOn, false, "real cadence ends DEMO (demoOn=false)");
+    eq(T.state.cad, 170, "live cadence adopted");
+    eq(T.state.hr, 150, "latest real HR restored (not a demo HR value)");
+    ok(!T.ui.delta._text.includes("DEMO"), "DEMO label removed; now shows live pace line");
+    eq(T.ui.delta._text, "pace --", "live delta line with no distance yet");
+    ok(T.state.samples.length === 1 && T.state.samples[0].t > 1000000000, "demo-time samples dropped; real-time stream started");
+    eq(T.state.phase, "NORMAL", "detection continues as live (not replay time)");
+    // (c) A second tick with realCad still >0 must not re-enter DEMO.
+    T.tick();
+    eq(T.state.demoOn, false, "does not re-enter DEMO while real cadence exists");
   }
 
   console.log("\n" + (failures ? `FAILED: ${failures} check(s)` : "ALL CHECKS PASSED"));

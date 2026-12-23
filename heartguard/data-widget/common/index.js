@@ -75,6 +75,7 @@ const CFG = {
 
 const state = {
   hr: 0,
+  realHr: 0,
   cad: 0,
   realCad: 0,
   speed: 0,
@@ -394,6 +395,34 @@ function resetDemoSession() {
   demoSeed(state.demoIdx);
 }
 
+// Leaving the DEMO replay for a real workout (cadence data finally arrived).
+function resetLiveSession() {
+  state.phase = "STANDBY";
+  state.samples = [];
+  state.suspectSince = 0;
+  state.lockCand = 0;
+  state.lockEnter = 0;
+  state.lockSec = 0;
+  state.recoverSince = 0;
+  state.cooldownUntil = 0;
+  state.now = 0;
+  state.lastVibe = 0;
+  state.demoOn = false;
+  state.demoIdx = 0;
+  state.cad = state.realCad;
+  // demoStep() overwrites state.hr with replay values; restore the latest real reading
+  // (or "--" until the sensor reports again) so the first live tick is not demo HR.
+  state.hr = state.realHr > 0 ? state.realHr : 0;
+  // pollDistance() keeps polling during DEMO; if the workout was already active those
+  // real speed samples are usable immediately. Otherwise start from "--".
+  if (state.speedHist.length) {
+    const sorted = state.speedHist.slice().sort((a, b) => a - b);
+    state.speed = sorted[Math.floor(sorted.length / 2)];
+  } else {
+    state.speed = 0;
+  }
+}
+
 function demoStep() {
   const rec = DEMO[state.demoIdx % DEMO.length];
   state.demoIdx += CFG.DEMO_STEP;
@@ -420,8 +449,16 @@ function tick() {
     if (state.ticks % 5 === 0) pollDistance();
 
     if (state.demoOn) {
-      demoStep();
-      return;
+      if (state.realCad > 0) {
+        // Fix: opening the extension just before starting an outdoor run meant no
+        // cadence yet -> DEMO started at tick 10; once real cadence arrives we must
+        // leave the replay instead of staying in DEMO for the whole workout.
+        resetLiveSession();
+        logger.log("DEMO exit -> live", state.realCad);
+      } else {
+        demoStep();
+        return;
+      }
     }
 
     // Enter demo when opened outside a workout: heart rate present, no cadence data.
@@ -502,7 +539,10 @@ DataWidget({
       state.hrObj = hr;
       hr.onCurrentChange(() => {
         const cur = hr.getCurrent();
-        if (cur && cur > 0) state.hr = cur;
+        if (cur && cur > 0) {
+          state.hr = cur;
+          state.realHr = cur;
+        }
       });
     } catch (e) {
       logger.log("HeartRate error", e);
