@@ -51,9 +51,10 @@ v1.0.5：解除后 2 分钟冷却期显示「恢复观察中」，可信度 --�
 - `node zeppos/tools/test_v105.cjs`: **85 checks pass** against the real extension + Mini Program source in a Node vm with Zepp OS stubs — missing pace → CHECK PULSE only, real-time lock duration (2:00 frozen, release at +120 s), RECOVERING / Reliability `--` / Last lock, cooldown ends at +120 s, second LOCK vibrates, back-to-home removes HR listener and stops GPS and clears state, re-enter re-subscribes, zh labels, English fallback, DEMO wrap resets state.
 - Both packages build with `zeus build`; compiled bundles were inspected (mini = 10 zpk, no data-widget; dual = page + data-widget; `VIBRATOR_SCENE_STRONG_REMINDER` only; `RECOVERING` / `v1.0.5` present; zh locale includes 恢复观察中 / 上次锁定).
 
-## Not yet verified (do before submitting)
+## Device verification status (2026-12-23)
 
-- **No physical-watch run for v1.0.5 yet.** Smoke-test on Cheetah Pro (dual preview) and Balance 3 (mini preview) before submitting:
+- **Confirmed on device by the owner (2026-12-23):** v1.0.5 DUAL preview installed on Cheetah Pro; the extension widget renders Chinese in the STANDBY screen (`步频 -- / 配速 -- / 待机 / 等待心率与步频 / 可信度 -- · 锁定 0:00`) — so `@zos/i18n` works inside `data-widget`. The Mini Program also shows the new home layout (no footer) and Chinese LIVE MODE labels.
+- **Still to smoke-test on device:** a full LOCK → RECOVERING → normal cycle, missing-GPS (CHECK PULSE only), second-LOCK vibration, and back-to-home sensor release. Suggested sequence below:
   1. extension + mini: trigger a LOCK, let it release, check `RECOVERING / 恢复观察中`, `Reliability --`, `Last lock / 上次锁定`; after 120 s check NORMAL and a normal score;
   2. extension on a Chinese system: check the extension text is Chinese (and English if locale resources are missing);
   3. mini without GPS fix / treadmill: CHECK PULSE allowed, no LOCK;
