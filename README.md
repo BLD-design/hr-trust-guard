@@ -57,8 +57,8 @@ store/
   store-listing.md         store listing copy (EN + zh-CN)
   submission-checklist.md  historical v1.0.0 submission checklist
   icon-240.png             store icon (240×240, circular, transparent)
-  screenshots/             round-screen previews (360×360; pre-v1.0.4 capture)
-  screenshots-square/      square-screen previews (360×360; pre-v1.0.4 capture)
+  screenshots/             round-screen previews (360×360; v1.0.5 mini on Balance 3; raw in raw-v1.0.5/)
+  screenshots-square/      square-screen previews (360×360; v1.0.5 mini on Cheetah Square simulator)
 tools/
   calibrate_from_log.py    early offline calibration with manual pulse labels
   analyze_1207.py ... analyze_1222.py  per-run manual pulse label alignment

@@ -28,7 +28,7 @@ The `appId` inside the package must be **1139729** (already set in `app.json`).
 | Supported devices | auto-detected from package |
 | Languages | English (en-US), Chinese (zh-CN) |
 | Icon | `store/icon-240.png` (240×240 PNG, transparent) |
-| Screenshots | `store/screenshots/01..05*.png` (360×360 PNG, transparent; 12-07 旧构建，待用 v1.0.4 DEMO 重拍) |
+| Screenshots | v1.0.0 历史记录：当时为 01..05（旧构建）。**2026-12-23 已更新为 v1.0.5**：`store/screenshots/01..06*.png` 圆屏 6 张、`store/screenshots-square/01..05*.png` 方屏 5 张、`store/portal/截图1..3` 480×480 |
 | Privacy statement | paste text from `store/privacy-policy.md` |
 | Calling permissions | Heart rate (`data:user.hd.heart_rate`), Step (`data:user.hd.step`), Location (`device:os.geolocation`), Device info (`data:os.device.info`) — 按 v1.0.0 mini manifest；`data:user.hd.workout` 只属于 `heartguard/` 的 dual-form 扩展 |
 | SDK included | No |
@@ -45,7 +45,7 @@ The `appId` inside the package must be **1139729** (already set in `app.json`).
 - [x] Round screen verified on Cheetah Pro; square screens (Bip 6, Cheetah Square) per early v0.9 records, not re-verified for v1.0.4
 - [x] English + Chinese UI in the Mini Program (en-US / zh-CN `.po` present since v1.0.0)
 - [x] Review copy mentions that screenshots show the DEMO replay mode
-- [ ] Refresh round/square store and portal screenshots from the v1.0.4 DEMO build (as of 2026-12-23 the files are from 12-07/12-08)
+- [x] Round/square store and portal screenshots refreshed from the v1.0.5 DEMO build (2026-12-23; raw in `store/raw-v1.0.5/`, built by `store/make_v105_assets.py`)
 
 ## 4. Review notes (optional, put in the review comment)
 

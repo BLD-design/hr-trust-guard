@@ -45,7 +45,7 @@ Not a medical device.
 
 - Source code: https://github.com/BLD-design/hr-trust-guard
 - Demo asset (real run replay GIF): `store/demo-webp/HR-Trust-Guard-demo.gif`
-- Screenshots: `store/screenshots/` (round), `store/screenshots-square/` (square) — these files are from pre-v1.0.4 builds; a DEMO re-capture is pending
+- Screenshots: `store/screenshots/` (round, 6), `store/screenshots-square/` (square, 5) — refreshed 2026-12-23 from v1.0.5 DEMO (English UI; raw captures in `store/raw-v1.0.5/`)
 - Store listing copy: `store/store-listing.md`
 
 ## Contact

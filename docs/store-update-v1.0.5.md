@@ -64,4 +64,4 @@ v1.0.5：解除后 2 分钟冷却期显示「恢复观察中」，可信度 --�
   3. mini without GPS fix / treadmill: CHECK PULSE allowed, no LOCK;
   4. mini: return to home from LIVE, then re-enter LIVE; second LOCK vibrates;
   5. keep an eye on battery/behavior after back-to-home (HR/GPS should be released).
-- Only the Mini Program is in the store package. Screenshots under `store/` are still pre-v1.0.4 and need a DEMO recapture before updating the listing gallery.
+- Only the Mini Program is in the store package. Store screenshots were refreshed on 2026-12-23 from the v1.0.5 mini build (Balance 3 round + Cheetah Square simulator): 6 round × 360×360 (`store/screenshots/`), 5 square × 360×360 (`store/screenshots-square/`), 3 portal × 480×480 (`store/portal/`). Raw captures and generator: `store/raw-v1.0.5/`, `store/make_v105_assets.py`.

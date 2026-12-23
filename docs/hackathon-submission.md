@@ -26,8 +26,9 @@ Results: **2027-01-31**
 | 应用简介 (中文) | `store/portal/应用简介-中文.txt` | copy into portal |
 | 详细描述 (EN + 中文) | `docs/portal-description.md` | copy into portal（2026-12-23 已按现行事实更正；门户是否已同步尚未核实） |
 | 应用图标 | `store/icon-240.png` | upload |
-| 截图 1 | `store/portal/截图1-首页.png` (480×480) | **待刷新**：现图为 12-08 旧构建（旧 footer），需用 v1.0.4 DEMO 重拍后替换 |
-| 截图 2 | `store/portal/截图2-锁定.png` (480×480) | **待刷新**：同上 |
+| 截图 1 | `store/portal/截图1-首页.png` (480×480) | **已更新（2026-12-23）**：v1.0.5 mini 首页，默认选中 LIVE MODE（无 footer） |
+| 截图 2 | `store/portal/截图2-锁定.png` (480×480) | **已更新（2026-12-23）**：v1.0.5 mini DEMO 的 `HR MAY BE WRONG`（Lock 0:15） |
+| 截图 3（如门户支持更多） | `store/portal/截图3-恢复观察中.png` (480×480) | **已更新（2026-12-23）**：`RECOVERING · Reliability -- · Last lock 3:30` |
 | 应用演示 (optional) | `docs/video/HR-Trust-Guard-final.mp4` (41 s, 6.6 MB; Desktop `HR Trust Guard — Official Demo.mp4`) | 2026-12-18 已上传 41 s 最终配音版（按 12-18 记录；原文件名 `HR Trust Guard — Official Demo.mp4`） |
 | 二维码 | regenerate around 2027-01-05 (7-day expiry) | **待重新生成并上传**：上一版 v1.0.4 预览二维码已于 2026-12-22 22:08 过期；计划 2027-01-05 重新生成上传 |
 
@@ -52,10 +53,10 @@ upload it before the deadline. Until then the QR field is **pending re-upload**,
 - [x] Source code public: https://github.com/BLD-design/hr-trust-guard (v1.0.4 tag pushed 2026-12-23)
 - [x] Demo asset (real run replay GIF, ≤20 MB)
 - [x] Demo video uploaded 2026-12-18 (41 s final voiced cut, `docs/video/HR-Trust-Guard-final.mp4`, uploaded as `HR Trust Guard — Official Demo.mp4`) — per 12-18 record
-- [x] Round + square screen previews available (the store/portal screenshot files still need a v1.0.4 DEMO re-capture)
+- [x] Round + square screen previews refreshed for v1.0.5 (2026-12-23): 6 round 360×360, 5 square 360×360, 3 portal 480×480 — from Balance 3 watch + Cheetah Square simulator, English UI
 - [x] English + Chinese descriptions (text in this repo updated 2026-12-23; portal sync not verified)
 - [x] Press kit (`docs/press-kit.md`)
 - [x] Store review approved (v1.0.0; v1.0.4 approved 2026-12-23)
 - [ ] Final Balance 3 QR regenerated and uploaded around 2027-01-05 (previous v1.0.4 QR expired 2026-12-22 22:08)
-- [ ] Refresh store/portal screenshots from the v1.0.4 DEMO build (current files are from 12-07/12-08)
+- [x] Store/portal screenshots refreshed from the v1.0.5 DEMO build (2026-12-23; `store/raw-v1.0.5/` + `store/make_v105_assets.py`)
 - [ ] v1.0.5 (code 38) submission — in preparation, not submitted
