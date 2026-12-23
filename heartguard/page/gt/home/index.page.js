@@ -3,7 +3,7 @@
 // HR / step-based cadence / GPS pace. Physical buttons and the digital crown are
 // used for navigation: rotate crown (or UP/DOWN keys) to change selection,
 // press crown (or SELECT) to start, BACK returns to the home screen.
-import { createWidget, deleteWidget, widget, prop, align, text_style } from "@zos/ui";
+import { createWidget, deleteWidget, widget, prop, align, text_style, setStatusBarVisible } from "@zos/ui";
 import { px, log } from "@zos/utils";
 import { getDeviceInfo, SCREEN_SHAPE_SQUARE } from "@zos/device";
 import { getText } from "@zos/i18n";
@@ -82,6 +82,7 @@ const state = {
   cad: 0,
   speed: 0,
   samples: [],
+  now: 0,
   phase: t("st_standby"),
   suspectSince: 0,
   lockCand: 0,
@@ -90,6 +91,7 @@ const state = {
   recoverSince: 0,
   cooldownUntil: 0,
   lastVibe: 0,
+  vibrating: false,
   vibed: false,
   ticks: 0,
   timer: null,
@@ -147,14 +149,26 @@ function mmss(sec) {
 }
 
 function vibrate(now) {
+  // One long vibration per mode session; no repeats while the alert persists.
   if (state.vibed) return;
   state.vibed = true;
   state.lastVibe = now;
   try {
     if (!state.vb) state.vb = new Vibrator();
-    state.vb.setMode(VIBRATOR_SCENE_DURATION_LONG);
+    if (state.vibrating) state.vb.stop();
+    state.vibrating = true;
+    state.vb.setMode(VIBRATOR_SCENE_STRONG_REMINDER);
     state.vb.start();
+    setTimeout(() => {
+      try {
+        if (state.vb) state.vb.stop();
+      } catch (e) {
+        /* ignore */
+      }
+      state.vibrating = false;
+    }, 1400);
   } catch (e) {
+    state.vibrating = false;
     logger.log("vibrate err", e);
   }
 }
@@ -183,6 +197,7 @@ function reliability() {
 }
 
 function detect(now) {
+  state.now = now;
   const h = state.hr;
   const c = state.cad;
   const delta = c > 0 ? Math.abs(h - c) : 999;
@@ -190,17 +205,22 @@ function detect(now) {
   const pace = state.speed > 0.3 ? 1000.0 / state.speed : null;
   const running = c >= CFG.CAD_MIN;
   const paceOk = pace == null || pace >= CFG.PACE_SLOW;
+  const paceReady = pace != null && pace >= CFG.PACE_SLOW;
 
   if (state.phase === "LOCK") {
-    state.lockSec += 1;
+    // Real elapsed time, not tick count: setInterval is throttled while the screen is off.
+    state.lockSec = Math.max(0, Math.floor((now - state.lockEnter) / 1000));
     const recovered = delta >= 18 && sl <= 0 && h <= 155;
     if (recovered) state.recoverSince = state.recoverSince || now;
     else state.recoverSince = 0;
     if (now - state.lockEnter >= CFG.LOCK_MIN * 1000 && state.recoverSince && now - state.recoverSince >= CFG.RECOVER * 1000) {
+      state.lockSec = Math.max(0, Math.floor((now - state.lockEnter) / 1000));
       state.phase = "NORMAL";
       state.recoverSince = 0;
       state.lockEnter = 0;
       state.cooldownUntil = now + CFG.COOLDOWN * 1000;
+      state.vibed = false; // a later LOCK in the same LIVE session must vibrate again
+      logger.log("exit LOCK", state.lockSec);
     }
     return;
   }
@@ -230,7 +250,8 @@ function detect(now) {
     now - state.suspectSince >= CFG.HOLD_S * 1000 &&
     delta <= (cooling ? CFG.PROX_L - 2 : CFG.PROX_L) &&
     h >= (cooling ? CFG.HR_L + 3 : CFG.HR_L) &&
-    sl >= CFG.SLOPE_MIN;
+    sl >= CFG.SLOPE_MIN &&
+    paceReady; // without a valid GPS pace we may show CHECK PULSE, never LOCK
   if (lockReady) {
     state.lockCand = state.lockCand || now;
     if (now - state.lockCand >= CFG.HOLD_L * 1000) {
@@ -259,6 +280,7 @@ function detect(now) {
 }
 
 function render() {
+  const cooling = state.phase !== "LOCK" && state.cooldownUntil > state.now;
   if (state.phase === "LOCK") {
     setText(ui.hr, "--");
     setColor(ui.hr, 0xffb020);
@@ -278,11 +300,20 @@ function render() {
     setColor(ui.status, 0x66ccff);
     setText(ui.hint, t("hint_easy"));
   } else if (state.phase === "NORMAL") {
-    setText(ui.hr, state.hr > 0 ? String(Math.round(state.hr)) : "--");
-    setColor(ui.hr, 0xffffff);
-    setText(ui.status, t("st_normal"));
-    setColor(ui.status, 0x7ed321);
-    setText(ui.hint, t("hint_keep"));
+    if (cooling) {
+      // Just released from LOCK: show a recovery-watch state instead of "all OK".
+      setText(ui.hr, state.hr > 0 ? String(Math.round(state.hr)) : "--");
+      setColor(ui.hr, 0xffffff);
+      setText(ui.status, t("st_recover"));
+      setColor(ui.status, 0xffd24a);
+      setText(ui.hint, t("hint_recover"));
+    } else {
+      setText(ui.hr, state.hr > 0 ? String(Math.round(state.hr)) : "--");
+      setColor(ui.hr, 0xffffff);
+      setText(ui.status, t("st_normal"));
+      setColor(ui.status, 0x7ed321);
+      setText(ui.hint, t("hint_keep"));
+    }
   } else {
     setText(ui.hr, state.hr > 0 ? String(Math.round(state.hr)) : "--");
     setColor(ui.hr, 0xffffff);
@@ -291,7 +322,8 @@ function render() {
     setText(ui.hint, t("hint_wait"));
   }
   setText(ui.cad, state.cad > 0 ? t("cad_fmt", Math.round(state.cad)) : t("cad_none"));
-  const rel = reliability();
+  // While cooling down, do not show a fresh 84/100% score: suppress it to "--".
+  const rel = cooling ? null : reliability();
   const paceTxt = state.speed > 0.3 ? mmss(1000.0 / state.speed) : "--";
   if (state.mode === "DEMO") {
     setText(ui.src, t("src_demo"));
@@ -303,7 +335,11 @@ function render() {
   } else {
     setText(ui.line, t("line_pace_fmt", paceTxt));
   }
-  setText(ui.rel, rel == null ? t("rel_none") : t("rel_fmt", rel, mmss(state.lockSec)));
+  if (state.phase === "LOCK" || state.lockSec <= 0) {
+    setText(ui.rel, rel == null ? t("rel_none") : t("rel_fmt", rel, mmss(state.lockSec)));
+  } else {
+    setText(ui.rel, rel == null ? t("rel_last_none", mmss(state.lockSec)) : t("rel_last_fmt", rel, mmss(state.lockSec)));
+  }
 }
 
 // ---------------- widgets ----------------
@@ -407,6 +443,21 @@ function resetDetection() {
   state.lockEnter = 0;
   state.lockSec = 0;
   state.recoverSince = 0;
+  state.cooldownUntil = 0;
+  state.now = 0;
+  // Clear runtime values too; otherwise stale HR/cadence/pace/cooldown leak into the next LIVE session.
+  state.hr = 0;
+  state.cad = 0;
+  state.speed = 0;
+  state.gpsSpeed = 0;
+  state.gpsHist = [];
+  state.stepBuf = [];
+  state.cadHist = [];
+  state.lastStep = 0;
+  state.lastLat = null;
+  state.lastLon = null;
+  state.lastGpsT = 0;
+  state.ticks = 0;
 }
 
 function demoStartIndex() {
@@ -416,7 +467,42 @@ function demoStartIndex() {
   return 0;
 }
 
+// Clean slate for DEMO, used on entry and when the replay loops back to its start.
+// Without this the loop would inherit old samples / cooldownUntil / lockEnter from the
+// previous pass, so the tMs timeline jumping back to 240 s would leave e.g. cooling
+// stuck "true" (and a LOCK that never expires) in the next pass.
+function resetDemoSession() {
+  state.phase = "NORMAL";
+  state.samples = [];
+  state.suspectSince = 0;
+  state.lockCand = 0;
+  state.lockEnter = 0;
+  state.lockSec = 0;
+  state.recoverSince = 0;
+  state.cooldownUntil = 0;
+  state.now = 0;
+  state.lastVibe = 0;
+  state.vibed = false;
+  state.demoIdx = demoStartIndex();
+  const from = Math.max(0, state.demoIdx - Math.floor(CFG.DEMO_SEED_S / 5));
+  for (let i = from; i < state.demoIdx; i += 1) {
+    state.samples.push({ t: DEMO[i][0] * 1000, hr: DEMO[i][1] });
+  }
+}
+
 function enterHome() {
+  try {
+    if (state.vb) state.vb.stop();
+  } catch (e) {
+    /* ignore */
+  }
+  state.vibrating = false;
+  // Going back to the in-app home must release HR + GPS; cleanupSensors() was only
+  // called from onDestroy() before, so both sensors kept running in HOME.
+  cleanupSensors();
+  state.hrObj = null;
+  state.stepObj = null;
+  state.geoObj = null;
   destroyGroup("main");
   state.mode = "HOME";
   resetDetection();
@@ -428,13 +514,7 @@ function enterDemo() {
   destroyGroup("home");
   state.mode = "DEMO";
   resetDetection();
-  state.vibed = false;
-  state.demoIdx = demoStartIndex();
-  state.samples = [];
-  const from = Math.max(0, state.demoIdx - Math.floor(CFG.DEMO_SEED_S / 5));
-  for (let i = from; i < state.demoIdx; i += 1) {
-    state.samples.push({ t: DEMO[i][0] * 1000, hr: DEMO[i][1] });
-  }
+  resetDemoSession();
   createMainGroup();
   demoStep();
 }
@@ -444,17 +524,13 @@ function enterLive() {
   state.mode = "LIVE";
   resetDetection();
   state.vibed = false;
-  state.stepBuf = [];
-  state.cadHist = [];
-  state.lastStep = 0;
-  state.gpsSpeed = 0;
-  state.gpsHist = [];
   createMainGroup();
   try {
     if (!state.hrObj) {
-      state.hrObj = new HeartRate();
-      state.hrObj.onCurrentChange(() => {
-        const cur = state.hrObj.getCurrent();
+      const hrObj = new HeartRate();
+      state.hrObj = hrObj;
+      hrObj.onCurrentChange(() => {
+        const cur = hrObj.getCurrent();
         if (cur && cur > 0) state.hr = cur;
       });
     }
@@ -480,7 +556,8 @@ function enterLive() {
 function demoStep() {
   const rec = DEMO[state.demoIdx % DEMO.length];
   state.demoIdx += CFG.DEMO_STEP;
-  if (state.demoIdx >= DEMO.length) state.demoIdx = demoStartIndex();
+  const wrapped = state.demoIdx >= DEMO.length;
+  if (wrapped) state.demoIdx = demoStartIndex();
   const tMs = rec[0] * 1000;
   state.hr = rec[1];
   state.cad = rec[2];
@@ -489,6 +566,7 @@ function demoStep() {
   state.samples = state.samples.filter((s) => tMs - s.t <= CFG.SAMPLE_KEEP_S * 1000);
   detect(tMs);
   render();
+  if (wrapped) resetDemoSession();
 }
 
 function haversine(lat1, lon1, lat2, lon2) {
@@ -633,8 +711,13 @@ function cleanupSensors() {
   try {
     if (state.geoObj) {
       state.geoObj.offChange(onGeoChange);
-      state.geoObj.stop();
     }
+  } catch (e) {
+    /* ignore */
+  }
+  try {
+    // Separate try: even if offChange is unavailable, the GPS must still be stopped.
+    if (state.geoObj) state.geoObj.stop();
   } catch (e) {
     /* ignore */
   }
@@ -645,6 +728,11 @@ Page({
     logger.log("mini app onInit");
   },
   build() {
+    try {
+      setStatusBarVisible(false);
+    } catch (e) {
+      /* ignore */
+    }
     createWidget(widget.FILL_RECT, { x: 0, y: 0, w: px(480), h: py(960), color: 0x000000 });
     createWidget(widget.TEXT, {
       x: 0, y: py(18), w: px(480), h: px(32), color: 0xffffff, text_size: px(22),
@@ -664,6 +752,11 @@ Page({
   },
   onDestroy() {
     if (state.timer) clearInterval(state.timer);
+    try {
+      if (state.vb) state.vb.stop();
+    } catch (e) {
+      /* ignore */
+    }
     try {
       offDigitalCrown();
       offKey();

@@ -67,6 +67,18 @@ msgstr "可信度 %s%% · 锁定 %s"
 msgid "rel_none"
 msgstr "可信度 -- · 锁定 0:00"
 
+msgid "rel_last_fmt"
+msgstr "可信度 %s%% · 上次锁定 %s"
+
+msgid "rel_last_none"
+msgstr "可信度 -- · 上次锁定 %s"
+
+msgid "st_recover"
+msgstr "恢复观察中"
+
+msgid "hint_recover"
+msgstr "继续按体感 · 观察数据回稳"
+
 msgid "sensor_err"
 msgstr "传感器错误"
 

@@ -6,9 +6,49 @@ import { createWidget, widget, prop, align, text_style } from "@zos/ui";
 import { px, log } from "@zos/utils";
 import { HeartRate, Vibrator, VIBRATOR_SCENE_STRONG_REMINDER } from "@zos/sensor";
 import { getSportData } from "@zos/app-access";
+import { getText } from "@zos/i18n";
 import { DEMO } from "./demo_data";
 
 const logger = log.getLogger("hr-trust-guard");
+
+// English fallbacks: the extension shares the app's page/i18n .po resources, but if the
+// data-widget runtime has no locale bundle (or a key is missing) we must still show
+// English rather than raw keys.
+const EN = {
+  st_standby: "STANDBY",
+  st_normal: "DATA LOOKS OK",
+  st_suspect: "CHECK PULSE",
+  st_lock: "HR MAY BE WRONG",
+  st_easy: "EASY EFFORT",
+  st_recover: "RECOVERING",
+  hint_wait: "Waiting for heart rate and cadence",
+  hint_keep: "Keep running by feel",
+  hint_verify: "HR near cadence — verify 15s",
+  hint_effort: "Switch to effort — run by feel",
+  hint_easy: "HR below 140 · no alert needed",
+  hint_recover: "Recovery watch — keep it easy",
+  cad_fmt: "Cadence %s",
+  cad_none: "Cadence --",
+  src_demo: "DEMO · REAL RUN REPLAY",
+  line_pace_fmt: "pace %s",
+  line_suspect_fmt: "HR tracks cadence · pace %s",
+  rel_fmt: "Reliability %s%% · Lock %s",
+  rel_none: "Reliability -- · Lock 0:00",
+  rel_last_fmt: "Reliability %s%% · Last lock %s",
+  rel_last_none: "Reliability -- · Last lock %s",
+};
+
+function t(key) {
+  const args = [key].concat(Array.prototype.slice.call(arguments, 1));
+  try {
+    const out = getText.apply(null, args);
+    if (out && out !== key) return out;
+  } catch (e) {
+    /* fall through to English */
+  }
+  let i = 1;
+  return (EN[key] || key).replace(/%s|%%/g, (m) => (m === "%%" ? "%" : String(args[i++])));
+}
 
 const CFG = {
   HR_MIN: 140,
@@ -38,6 +78,7 @@ const state = {
   cad: 0,
   realCad: 0,
   speed: 0,
+  now: 0,
   speedHist: [],
   distHist: [],
   lastDistKm: null,
@@ -57,7 +98,6 @@ const state = {
   vb: null,
   ticks: 0,
   demoOn: false,
-  demoVibed: false,
   demoIdx: 0,
 };
 
@@ -145,10 +185,6 @@ function mmss(sec) {
 }
 
 function vibrate(now) {
-  if (state.demoOn) {
-    if (state.demoVibed) return;
-    state.demoVibed = true;
-  }
   if (now - state.lastVibe < 45000) return;
   state.lastVibe = now;
   try {
@@ -182,72 +218,89 @@ function reliability() {
 }
 
 function render() {
+  const cooling = state.phase !== "LOCK" && state.cooldownUntil > state.now;
   if (state.phase === "LOCK") {
     setText(ui.hr, "--");
     setColor(ui.hr, 0xffb020);
-    setText(ui.status, "HR MAY BE WRONG");
+    setText(ui.status, t("st_lock"));
     setColor(ui.status, 0xffb020);
-    setText(ui.hint, "Switch to effort — run by feel");
+    setText(ui.hint, t("hint_effort"));
   } else if (state.phase === "SUSPECT") {
     setText(ui.hr, state.hr > 0 ? String(Math.round(state.hr)) : "--");
     setColor(ui.hr, 0xffffff);
-    setText(ui.status, "CHECK PULSE");
+    setText(ui.status, t("st_suspect"));
     setColor(ui.status, 0xffd24a);
-    setText(ui.hint, "HR near cadence — verify 15s");
+    setText(ui.hint, t("hint_verify"));
   } else if (state.phase === "EASY") {
     setText(ui.hr, state.hr > 0 ? String(Math.round(state.hr)) : "--");
     setColor(ui.hr, 0xffffff);
-    setText(ui.status, "EASY EFFORT");
+    setText(ui.status, t("st_easy"));
     setColor(ui.status, 0x66ccff);
-    setText(ui.hint, "HR below 140 · no alert needed");
+    setText(ui.hint, t("hint_easy"));
   } else if (state.phase === "NORMAL") {
     setText(ui.hr, state.hr > 0 ? String(Math.round(state.hr)) : "--");
     setColor(ui.hr, 0xffffff);
-    setText(ui.status, "DATA LOOKS OK");
-    setColor(ui.status, 0x7ed321);
-    setText(ui.hint, "Keep running by feel");
+    if (cooling) {
+      // Just released from LOCK: never show "all OK" or a fresh 100% during cooldown.
+      setText(ui.status, t("st_recover"));
+      setColor(ui.status, 0xffd24a);
+      setText(ui.hint, t("hint_recover"));
+    } else {
+      setText(ui.status, t("st_normal"));
+      setColor(ui.status, 0x7ed321);
+      setText(ui.hint, t("hint_keep"));
+    }
   } else {
     setText(ui.hr, state.hr > 0 ? String(Math.round(state.hr)) : "--");
     setColor(ui.hr, 0xffffff);
-    setText(ui.status, "STANDBY");
+    setText(ui.status, t("st_standby"));
     setColor(ui.status, 0x888888);
-    setText(ui.hint, "Start running to collect data");
+    setText(ui.hint, t("hint_wait"));
   }
-  setText(ui.cad, state.cad > 0 ? "Cadence " + Math.round(state.cad) : "Cadence --");
-  const rel = reliability();
+  setText(ui.cad, state.cad > 0 ? t("cad_fmt", Math.round(state.cad)) : t("cad_none"));
+  const rel = cooling ? null : reliability();
   const paceTxt = state.speed > 0.3 ? mmss(1000.0 / state.speed) : "--";
   if (state.demoOn) {
-    setText(ui.delta, "DEMO · REAL RUN REPLAY");
+    setText(ui.delta, t("src_demo"));
     setColor(ui.delta, 0x66ccff);
   } else {
     if (state.phase === "SUSPECT") {
-      setText(ui.delta, "HR near cadence · pace " + paceTxt);
+      setText(ui.delta, t("line_suspect_fmt", paceTxt));
     } else {
-      setText(ui.delta, "pace " + paceTxt);
+      setText(ui.delta, t("line_pace_fmt", paceTxt));
     }
     setColor(ui.delta, 0xaaaaaa);
   }
-  setText(
-    ui.reliability,
-    (rel == null ? "Reliability --" : "Reliability " + rel + "%") + "   Lock " + mmss(state.lockSec)
-  );
+  let relText;
+  if (state.phase === "LOCK" || state.lockSec <= 0) {
+    relText = rel == null ? t("rel_none") : t("rel_fmt", rel, mmss(state.lockSec));
+  } else {
+    relText = rel == null ? t("rel_last_none", mmss(state.lockSec)) : t("rel_last_fmt", rel, mmss(state.lockSec));
+  }
+  setText(ui.reliability, relText);
 }
 
 // Shared detection state machine; `now` is ms (real time or demo time).
 function detect(now) {
+  state.now = now;
   const h = state.hr;
   const c = state.cad;
   const delta = c > 0 ? Math.abs(h - c) : 999;
   const sl = slope(now);
   const pace = state.speed > 0.3 ? 1000.0 / state.speed : null;
   const running = c >= CFG.CAD_MIN;
+  // Missing pace may still reach CHECK PULSE (suspect), but never LOCK.
+  const paceOk = pace == null || pace >= CFG.PACE_SLOW;
+  const paceReady = pace != null && pace >= CFG.PACE_SLOW;
 
   if (state.phase === "LOCK") {
-    state.lockSec += 1;
+    // Real elapsed time: setInterval can be throttled while the screen is off.
+    state.lockSec = Math.max(0, Math.floor((now - state.lockEnter) / 1000));
     const recovered = delta >= 18 && sl <= 0 && h <= 155;
     if (recovered) state.recoverSince = state.recoverSince || now;
     else state.recoverSince = 0;
     if (now - state.lockEnter >= CFG.LOCK_MIN * 1000 && state.recoverSince && now - state.recoverSince >= CFG.RECOVER * 1000) {
+      state.lockSec = Math.max(0, Math.floor((now - state.lockEnter) / 1000));
       state.phase = "NORMAL";
       state.recoverSince = 0;
       state.lockEnter = 0;
@@ -271,7 +324,7 @@ function detect(now) {
     return;
   }
 
-  const suspect = delta <= CFG.PROX_S && h >= CFG.HR_S && pace != null && pace >= CFG.PACE_SLOW;
+  const suspect = delta <= CFG.PROX_S && h >= CFG.HR_S && paceOk;
   if (suspect) state.suspectSince = state.suspectSince || now;
   else state.suspectSince = 0;
 
@@ -281,7 +334,8 @@ function detect(now) {
     now - state.suspectSince >= CFG.HOLD_S * 1000 &&
     delta <= (inCooldown ? CFG.PROX_L - 2 : CFG.PROX_L) &&
     h >= (inCooldown ? CFG.HR_L + 3 : CFG.HR_L) &&
-    sl >= CFG.SLOPE_MIN;
+    sl >= CFG.SLOPE_MIN &&
+    paceReady; // valid pace is required to LOCK (not just to start SUSPECT)
   if (lockReady) {
     state.lockCand = state.lockCand || now;
     if (now - state.lockCand >= CFG.HOLD_L * 1000) {
@@ -325,10 +379,26 @@ function demoSeed(startIdx) {
   }
 }
 
+// Clean slate for the replay loop (see the same helper in the Mini Program page).
+function resetDemoSession() {
+  state.phase = "NORMAL";
+  state.suspectSince = 0;
+  state.lockCand = 0;
+  state.lockEnter = 0;
+  state.lockSec = 0;
+  state.recoverSince = 0;
+  state.cooldownUntil = 0;
+  state.now = 0;
+  state.lastVibe = 0;
+  state.demoIdx = demoStartIndex();
+  demoSeed(state.demoIdx);
+}
+
 function demoStep() {
   const rec = DEMO[state.demoIdx % DEMO.length];
   state.demoIdx += CFG.DEMO_STEP;
-  if (state.demoIdx >= DEMO.length) state.demoIdx = demoStartIndex();
+  const wrapped = state.demoIdx >= DEMO.length;
+  if (wrapped) state.demoIdx = demoStartIndex();
 
   const tMs = rec[0] * 1000;
   state.hr = rec[1];
@@ -340,6 +410,7 @@ function demoStep() {
 
   detect(tMs);
   render();
+  if (wrapped) resetDemoSession();
 }
 
 function tick() {
@@ -356,18 +427,9 @@ function tick() {
     // Enter demo when opened outside a workout: heart rate present, no cadence data.
     if (state.realCad === 0 && state.ticks >= CFG.DEMO_STANDBY_TICKS) {
       state.demoOn = true;
-      state.demoVibed = false;
       state.speedHist = [];
   state.distHist = [];
-      state.demoIdx = demoStartIndex();
-      demoSeed(state.demoIdx);
-      state.phase = "NORMAL";
-      state.suspectSince = 0;
-      state.lockCand = 0;
-      state.lockEnter = 0;
-      state.lockSec = 0;
-      state.recoverSince = 0;
-      state.lastVibe = 0;
+      resetDemoSession();
       logger.log("DEMO start");
       demoStep();
       return;
@@ -394,7 +456,7 @@ function tick() {
 
 DataWidget({
   init() {
-    logger.log("v1.0.4 widget init start");
+    logger.log("v1.0.5 widget init start");
     createWidget(widget.FILL_RECT, { x: 0, y: 0, w: px(480), h: px(480), color: 0x000000 });
 
     createWidget(widget.TEXT, {
@@ -410,29 +472,29 @@ DataWidget({
 
     ui.cad = createWidget(widget.TEXT, {
       x: 0, y: px(220), w: px(480), h: px(36), color: 0xbbbbbb, text_size: px(28),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "Cadence --",
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: t("cad_none"),
     });
 
     ui.delta = createWidget(widget.TEXT, {
       x: 0, y: px(254), w: px(480), h: px(34), color: 0xaaaaaa, text_size: px(22),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "pace --",
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: t("line_pace_fmt", "--"),
     });
 
     ui.status = createWidget(widget.TEXT, {
       x: 0, y: px(296), w: px(480), h: px(54), color: 0x888888, text_size: px(36),
-      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: "STANDBY",
+      align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE, text: t("st_standby"),
     });
 
     ui.hint = createWidget(widget.TEXT, {
       x: 0, y: px(354), w: px(480), h: px(32), color: 0x999999, text_size: px(21),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
-      text: "Start running to collect data",
+      text: t("hint_wait"),
     });
 
     ui.reliability = createWidget(widget.TEXT, {
       x: 0, y: px(404), w: px(480), h: px(28), color: 0x777777, text_size: px(19),
       align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.NONE,
-      text: "Reliability --   Lock 0:00",
+      text: t("rel_none"),
     });
 
     try {
@@ -449,7 +511,7 @@ DataWidget({
     }
 
     state.timer = setInterval(tick, 1000);
-    logger.log("v1.0.4 widget init done");
+    logger.log("v1.0.5 widget init done");
   },
   build() {
     this.init();

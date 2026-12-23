@@ -62,10 +62,22 @@ msgid "line_fmt"
 msgstr "Δ %s · pace %s"
 
 msgid "rel_fmt"
-msgstr "Rel %s%% · Lock %s"
+msgstr "Reliability %s%% · Lock %s"
 
 msgid "rel_none"
-msgstr "Rel -- · Lock 0:00"
+msgstr "Reliability -- · Lock 0:00"
+
+msgid "rel_last_fmt"
+msgstr "Reliability %s%% · Last lock %s"
+
+msgid "rel_last_none"
+msgstr "Reliability -- · Last lock %s"
+
+msgid "st_recover"
+msgstr "RECOVERING"
+
+msgid "hint_recover"
+msgstr "Recovery watch — keep it easy"
 
 msgid "sensor_err"
 msgstr "SENSOR ERR"
