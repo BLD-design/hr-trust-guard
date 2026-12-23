@@ -13,6 +13,7 @@ Version 1.0.5 (code 38)
 - **Extension UI in Chinese + English.** The Workout Extension widget now uses the same English / Simplified Chinese strings as the page, falling back to English if locale resources are unavailable.
 - **DEMO replay loops cleanly.** Each replay pass starts from a clean state instead of inheriting cooldown / lock timers from the previous pass.
 - **Auto DEMO yields to a real workout.** If the extension entered its replay before cadence data arrived (for example, starting an outdoor run before GPS/cadence are ready), it now switches to live the moment real cadence arrives, instead of staying in DEMO for the whole run. The replay itself is still entered after ~10 s without cadence (opened outside a workout), and now also exits to live on real cadence.
+- **Mini Program LIVE mode polish.** `LIVE MODE` is now the default home selection (`WATCH DEMO` is one crown notch away; returning home resets to LIVE). With no GPS fix the source line reads `LIVE · STEP CADENCE · GPS SEARCHING`. Cadence is computed from a sliding ≤5 s real-time step window, so the first reading appears after ~1 s instead of waiting for a 5-tick buffer, and falls to `Cadence --` when you stop.
 - **No detection thresholds were changed.** LOCK 120 s / recovery 30 s / cooldown 120 s, Δ≤15→10, HR≥150→155, slope≥1, pace≥330 all stay as in v1.0.4. The 23-label replay result is unchanged (point-level 7 TP / 3 FN / 2 FP / 11 TN).
 
 ## 中文
@@ -28,12 +29,13 @@ Version 1.0.5 (code 38)
 - **扩展页支持中文**：Workout Extension 现在与页面共用英文/简体中文字符串；若运行环境没有本地化资源则回退英文。
 - **DEMO 循环干净重启**：循环第二遍不再继承上一遍的 cooldown / lock 计时。
 - **自动 DEMO 遇到真实步频会退出**：若扩展页在步频数据到来前就进了回放（如 GPS/步频还没就绪就开跑），现在一旦拿到真实步频就立刻切回实时，不再整场停在 DEMO；无运动数据时仍约 10 s 后进入回放。
+- **mini LIVE 体验完善**：首页默认选中 `LIVE MODE`（`WATCH DEMO` 只需转一格；回首页也会回到 LIVE）；GPS 未定位时来源行显示 `实时 · 计步步频 · GPS 定位中`；步频改用最近 ≤5 s 的真实时间计步窗口计算，首次出数从约 6 s 提前到约 1 s，停下后回落到 `步频 --`。
 - **未改任何检测阈值**：LOCK 120 s / 恢复 30 s / 冷却 120 s、Δ≤15→10、HR≥150→155、slope≥1、pace≥330 都保持 v1.0.4；23 标签回放结果不变（按点 7 TP / 3 FN / 2 FP / 11 TN）。
 
 ## Package
 
-- `heartguard-mini/dist/1139729-HR_Trust_Guard-1.0.5-20261223194703.zab` (377,565 bytes, code 38)
-- Build source: `heartguard-mini/` (standalone Mini Program, store package). Dual-form build (preview only, Cheetah Pro): `heartguard/dist/1139729-HR_Trust_Guard-1.0.5-20261223194711.zab` (506,172 bytes, code 38, extType workout).
+- `heartguard-mini/dist/1139729-HR_Trust_Guard-1.0.5-20261223195619.zab` (378,890 bytes, code 38)
+- Build source: `heartguard-mini/` (standalone Mini Program, store package). Dual-form build (preview only, Cheetah Pro): `heartguard/dist/1139729-HR_Trust_Guard-1.0.5-20261223195628.zab` (507,578 bytes, code 38, extType workout).
 
 ## Store upgrade note — English (196 chars, ≤200)
 

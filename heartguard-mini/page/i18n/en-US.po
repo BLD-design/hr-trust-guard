@@ -19,6 +19,9 @@ msgstr "DEMO · REAL RUN REPLAY"
 msgid "src_live"
 msgstr "LIVE · STEP CADENCE"
 
+msgid "src_live_search"
+msgstr "LIVE · STEP CADENCE · GPS SEARCHING"
+
 msgid "src_live_gps"
 msgstr "LIVE · STEP CADENCE · GPS PACE"
 

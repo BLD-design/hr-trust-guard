@@ -101,13 +101,15 @@ const state = {
   vb: null,
   demoIdx: 0,
   lastStep: 0,
-  stepBuf: [],
+  lastStepT: 0,
+  stepHist: [],
   cadHist: [],
   lastLat: null,
   lastLon: null,
   lastGpsT: 0,
   gpsSpeed: 0,
-  sel: 0,
+  gpsFix: false,
+  sel: 1, // default to LIVE MODE; WATCH DEMO is one crown/up-down notch away
   crownAcc: 0,
   dbg: "",
 };
@@ -328,7 +330,9 @@ function render() {
   if (state.mode === "DEMO") {
     setText(ui.src, t("src_demo"));
   } else {
-    setText(ui.src, state.speed > 0.3 ? t("src_live_gps") : t("src_live"));
+    // In LIVE mode, say so explicitly while no GPS position has arrived yet.
+    const searching = !state.gpsFix;
+    setText(ui.src, state.speed > 0.3 ? t("src_live_gps") : (searching ? t("src_live_search") : t("src_live")));
   }
   if (state.phase === "SUSPECT") {
     setText(ui.line, t("line_suspect_fmt", paceTxt));
@@ -451,12 +455,14 @@ function resetDetection() {
   state.speed = 0;
   state.gpsSpeed = 0;
   state.gpsHist = [];
-  state.stepBuf = [];
+  state.stepHist = [];
   state.cadHist = [];
   state.lastStep = 0;
   state.lastLat = null;
   state.lastLon = null;
   state.lastGpsT = 0;
+  state.gpsFix = false;
+  state.lastStepT = 0;
   state.ticks = 0;
 }
 
@@ -507,6 +513,8 @@ function enterHome() {
   state.mode = "HOME";
   resetDetection();
   state.vibed = false;
+  state.sel = 1; // always land on LIVE MODE; demo needs a deliberate selection
+  state.crownAcc = 0;
   createHomeGroup();
 }
 
@@ -536,8 +544,8 @@ function enterLive() {
     }
     if (!state.stepObj) {
       state.stepObj = new Step();
-      state.lastStep = state.stepObj.getCurrent();
     }
+    state.stepHist = [];
     if (!state.geoObj) {
       state.geoObj = new Geolocation();
       state.geoObj.onChange(onGeoChange);
@@ -583,11 +591,15 @@ function haversine(lat1, lon1, lat2, lon2) {
 function onGeoChange() {
   try {
     if (!state.geoObj) return;
-    if (state.geoObj.getStatus() !== "A") return;
+    if (state.geoObj.getStatus() !== "A") {
+      state.gpsFix = false;
+      return;
+    }
     const lat = state.geoObj.getLatitude();
     const lon = state.geoObj.getLongitude();
     const now = Date.now();
     if (isNaN(lat) || isNaN(lon)) return;
+    state.gpsFix = true;
     if (state.lastLat != null && now - state.lastGpsT >= 1500) {
       const dist = haversine(state.lastLat, state.lastLon, lat, lon);
       const dt = (now - state.lastGpsT) / 1000;
@@ -612,20 +624,26 @@ function liveTick(now) {
     if (state.stepObj) {
       const cur = state.stepObj.getCurrent();
       if (cur >= 0) {
-        if (state.lastStep > 0 && cur >= state.lastStep) {
-          state.stepBuf.push(cur - state.lastStep);
-          while (state.stepBuf.length > CFG.STEP_WINDOW_S) state.stepBuf.shift();
-          if (state.stepBuf.length >= 5) {
-            const steps = state.stepBuf.reduce((a, b) => a + b, 0);
-            const cad = steps * (60 / state.stepBuf.length);
-            state.cadHist.push(cad);
+        // v1.0.5 cadence: average steps over the last <=5 s of REAL time, not over a
+        // fixed 5-tick buffer (ticks are not exactly 1 s, and waiting for 5 ticks made
+        // the first cadence appear ~6 s late). The first usable 1 s window already
+        // produces a value; a 5-sample median of sliding-window rates smooths it.
+        if (state.stepHist.length && cur < state.stepHist[state.stepHist.length - 1].s) {
+          state.stepHist = []; // step counter reset / wrap
+        }
+        state.stepHist.push({ t: now, s: cur });
+        while (state.stepHist.length > 2 && now - state.stepHist[0].t > 5000) state.stepHist.shift();
+        if (state.stepHist.length >= 2) {
+          const first = state.stepHist[0];
+          const dt = (now - first.t) / 1000;
+          if (dt >= 0.5) {
+            const rate = Math.min(260, Math.max(0, ((cur - first.s) * 60) / dt));
+            state.cadHist.push(rate);
             if (state.cadHist.length > 5) state.cadHist.shift();
             const sorted = state.cadHist.slice().sort((a, b) => a - b);
-            const median = sorted[Math.floor(sorted.length / 2)];
-            state.cad = state.cad > 0 ? state.cad * 0.7 + median * 0.3 : median;
+            state.cad = Math.round(sorted[Math.floor(sorted.length / 2)]);
           }
         }
-        state.lastStep = cur;
       }
     }
     state.speed = state.gpsSpeed;

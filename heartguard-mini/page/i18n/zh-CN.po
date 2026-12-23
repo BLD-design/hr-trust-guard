@@ -19,6 +19,9 @@ msgstr "演示 · 真实冬跑回放"
 msgid "src_live"
 msgstr "实时 · 计步步频"
 
+msgid "src_live_search"
+msgstr "实时 · 计步步频 · GPS 定位中"
+
 msgid "src_live_gps"
 msgstr "实时 · 计步步频 · GPS 配速"
 

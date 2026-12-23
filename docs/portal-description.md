@@ -16,6 +16,8 @@ Two forms, one codebase:
 - Standalone Mini Program: **this is what the Zepp App Store installs**. It supports round and square screens and includes a replay of a real winter run (clearly labelled DEMO) so the states can be inspected indoors.
 - Workout Extension: runs inside the native workout screen, screen can be off. It exists only in the separate dual-form build (Workout Extension + Mini Program page), available from the open-source repository as a Cheetah Pro 480 round-screen preview; it is not part of the store package.
 
+In the Mini Program, `LIVE MODE` is the default home selection (`WATCH DEMO` is one crown notch away). Until GPS gets a fix the source line reads `LIVE · STEP CADENCE · GPS SEARCHING`; cadence is estimated from a sliding 5-second step window (first value after about a second) and falls back to `Cadence --` when you stop.
+
 v1.0.5 (in preparation) adds a visible RECOVERING phase during the two-minute cooldown after release: Reliability shows `--`, the timer is labelled as the last lock, the lock timer uses real elapsed time, and every LOCK entry vibrates again (including a later LOCK in the same session). After the cooldown ends, the normal display resumes and Reliability is computed again, still labelled as the last lock. v1.0.4 (code 37) is live on the Zepp App Store (approved 2026-12-23).
 
 Calibrated on four labelled winter runs (2026-12-06/07/08/09; 23 manual pulse points, ~3–7 min apart), followed by per-kilometre manual checks in five later runs (12-17 to 12-22; Harbin, winter 2026, about −10 to −15 °C). All manual pulses were taken by the author; single subject; not independently validated. We deliberately flag only the cadence-proximity pattern; borderline discrepancies are left unflagged to avoid false alarms. Not a medical device.
@@ -31,6 +33,8 @@ HR Trust Guard 不做心率校正，它给跑者的是一条**信任信号**。�
 两种形态，同一套代码：
 - 独立 Mini Program：**商店安装的就是这一形态**，支持圆屏与方屏，内含一次真实冬跑的回放（明确标注 DEMO），评委在室内也能看到完整状态变化。
 - 运动扩展（Workout Extension）：运行在原生运动界面内，熄屏也能工作。它只存在于单独的 dual 构建（Workout Extension + Mini Program 页面）中，目前作为 Cheetah Pro 480 圆屏预览从开源仓库提供，不在商店安装包内。
+
+mini 首页默认选中 `LIVE MODE`（`WATCH DEMO` 只需转一格）；GPS 未定位时来源行显示 `实时 · 计步步频 · GPS 定位中`；步频由最近 5 秒的计步窗口估算（约 1 秒后出首个值），停下后回落为 `步频 --`。
 
 v1.0.5（准备中）在解除后的两分钟冷却期显示「恢复观察中 / RECOVERING」：Reliability 显示 `--`，计时标注为「上次锁定」，锁定计时使用真实时长；每次进入 LOCK 都会震动（含同一次会话中的后续 LOCK）。冷却结束后恢复正常显示并重新计算 Reliability，计时仍标「上次锁定」。当前商店版本为 v1.0.4（code 37，2026-12-23 通过审核并上架）。
 

@@ -125,6 +125,7 @@ function loadMini(locale) {
     hrConstructed: 0, hrListeners: 0, hrActive: 0, hrOff: 0,
     geoStarted: 0, geoStopped: 0, geoActive: 0,
     vibStarts: 0, vibModes: [], vibStops: 0, logs: [],
+    steps: 0, gpsStatus: "A",
   };
   class HeartRate {
     constructor() { stats.hrConstructed += 1; }
@@ -133,14 +134,14 @@ function loadMini(locale) {
     getCurrent() { return 0; }
   }
   class Step {
-    getCurrent() { return 0; }
+    getCurrent() { return stats.steps; }
     offChange() {}
   }
   class Geolocation {
     onChange(cb) { this._cb = cb; }
     start() { stats.geoStarted += 1; stats.geoActive += 1; }
     stop() { stats.geoStopped += 1; stats.geoActive -= 1; }
-    getStatus() { return "A"; }
+    getStatus() { return stats.gpsStatus; }
     getLatitude() { return 0; }
     getLongitude() { return 0; }
   }
@@ -358,6 +359,42 @@ function main() {
     eq(T.ui.status._text, "恢复观察中", "zh RECOVERING");
     eq(relUi(T), "可信度 -- · 上次锁定 2:00", "zh cooldown reliability line");
     console.log("  INFO  zh hint: " + T.ui.hint._text);
+  }
+  // ---------- mini LIVE experience: default selection, GPS hint, faster cadence ----------
+  {
+    const { T, stats } = loadMini("en");
+    section("mini LIVE experience: default selection, GPS searching, faster cadence");
+    eq(T.state.sel, 1, "default home selection is LIVE MODE");
+    T.enterLive();
+    eq(T.state.gpsFix, false, "LIVE starts without a GPS fix");
+    eq(T.ui.src._text, "LIVE · STEP CADENCE · GPS SEARCHING", "explicit GPS searching hint while no fix");
+    eq(T.ui.line._text, "pace --", "pace still shown as -- before the first fix");
+    T.onGeoChange(); // stub position (0,0) with status A -> first fix
+    T.render();
+    eq(T.state.gpsFix, true, "gpsFix true after a valid position");
+    eq(T.ui.src._text, "LIVE · STEP CADENCE", "searching hint replaced once GPS is fixed");
+    // Step counter: ~160 spm (advance 3,3,2... per second) should show quickly.
+    const base = 2000000;
+    T.state.lastStep = 0;
+    T.state.lastStepT = base - 1000;
+    T.state.hr = 66;
+    const seq = [0, 3, 6, 8, 11, 14, 16, 19, 22, 24, 27, 29, 32, 35, 37, 40, 43, 45, 48, 51, 53, 56];
+    let firstCadAt = -1;
+    for (let s = 0; s < seq.length; s += 1) {
+      stats.steps = seq[s];
+      T.liveTick(base + s * 1000);
+      if (firstCadAt < 0 && T.state.cad > 0) firstCadAt = s;
+    }
+    ok(firstCadAt >= 0 && firstCadAt <= 2, `cadence appears by tick ${firstCadAt} (was ~6 with the 5-tick buffer)`);
+    ok(T.state.cad >= 140 && T.state.cad <= 190, `cadence near the expected ~160 spm (got ${T.state.cad})`);
+    // Stop moving: no new steps -> rates 0 -> median 0 -> display "--".
+    for (let s = 0; s < 8; s += 1) T.liveTick(base + (seq.length + s) * 1000);
+    eq(T.state.cad, 0, "cadence decays to 0 after stopping");
+    eq(T.ui.cad._text, "Cadence --", "stopped cadence displays as --");
+    // Returning home defaults to LIVE again (even if DEMO had been selected).
+    T.state.sel = 0;
+    T.enterHome();
+    eq(T.state.sel, 1, "enterHome resets home selection to LIVE MODE");
   }
   // ---------- DEMO loop wrap: state must reset, not carry cooldown/lock/old samples ----------
   {
