@@ -1,5 +1,7 @@
 # HR Trust Guard · 心率可信度守护
 
+> **历史（v0.1 时期设计记录，已过时）**：以下为 2026-12-04 左右的早期方案（60 s 窗口、`|HR−步频| ≤ 3`、步频 ≥130、`Vibrator.setMode(27)`、v0.1 状态清单等）；现行实现与阈值见根目录 [README.md](../README.md)，勿按本文实现/验收。保留原文仅作历史记录。
+
 2026 Zepp OS Global Online Hackathon 参赛项目（Pro Sports & Outdoor）。
 **运动扩展（Workout Extension）**：跑步时实时检测光电心率「踏频锁」，失真时提醒跑者按体感跑。
 

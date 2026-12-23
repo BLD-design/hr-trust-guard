@@ -1,9 +1,12 @@
-HR Trust Guard is a Workout Extension for Zepp OS watches. It runs entirely on your watch.
+HR Trust Guard is a Zepp OS app for runners. It runs entirely on your watch. The App Store build is a standalone Mini Program; a separate dual-form build (Workout Extension + standalone page) is available from the open-source repository.
 
 **What the app accesses**
 
 - Heart rate from the watch's optical sensor, to display your current heart rate and estimate whether it may be unreliable.
-- Workout data provided by the watch's workout system (cadence, distance, speed/pace), to compare heart rate with pace and cadence.
+- Workout data provided by the watch's workout system (cadence, distance, speed/pace), only when running as a Workout Extension in the dual-form build, to compare heart rate with pace and cadence.
+- Step count from the watch, in the standalone Mini Program, to estimate cadence while running.
+- GPS location, in the standalone Mini Program, to estimate pace while running (only while the app is open).
+- Screen shape and size, to adapt the layout to round and square screens.
 
 **What the app does with it**
 
@@ -16,7 +19,7 @@ No data is retained after a workout ends. The app does not write workout data to
 **Permissions**
 
 - `data:user.hd.heart_rate` — read the optical heart-rate sensor while the app is running.
-- `data:user.hd.workout` — read live workout data (cadence, distance, pace/speed) when running as a Workout Extension.
+- `data:user.hd.workout` — read live workout data (cadence, distance, pace/speed) only when running as a Workout Extension in the dual-form build (not requested by the store Mini Program).
 - `data:user.hd.step` — read the step counter to estimate cadence in the standalone Mini Program mode.
 - `device:os.geolocation` — read GPS position to estimate pace in the standalone Mini Program mode (only while the app is open).
 - `data:os.device.info` — read screen shape and size to adapt the layout to round and square screens.
@@ -39,12 +42,15 @@ Open an issue at https://github.com/BLD-design/hr-trust-guard/issues
 
 ---
 
-HR Trust Guard 是运行在 Zepp OS 手表上的运动扩展程序，所有计算都在手表本地完成。
+HR Trust Guard 是运行在 Zepp OS 手表上的跑步应用，所有计算都在手表本地完成。商店版为独立 Mini Program；开源仓库另提供双形态构建（Workout Extension + 独立页面），其中运动扩展会读取手表运动系统的数据。
 
 **访问的数据**
 
 - 心率：来自手表光学心率传感器，用于显示当前心率并判断其是否可能不可信。
-- 运动数据：来自手表运动系统（步频、距离、速度/配速），用于比较心率与配速、步频的关系。
+- 运动数据：仅在双形态构建中以运动扩展形式运行时，读取手表运动系统提供的实时运动数据（步频、距离、速度/配速），用于比较心率与配速、步频的关系。
+- 计步：在独立 Mini Program 中读取计步器，用于估算步频。
+- GPS 位置：在独立 Mini Program 中读取 GPS 位置，用于估算配速（仅在应用打开时）。
+- 屏幕信息：读取屏幕形状与尺寸，用于适配圆屏与方形屏。
 
 **数据用途**
 
@@ -57,7 +63,7 @@ HR Trust Guard 是运行在 Zepp OS 手表上的运动扩展程序，所有计�
 **权限说明**
 
 - `data:user.hd.heart_rate`：应用运行时读取光学心率。
-- `data:user.hd.workout`：以运动扩展形式运行时读取实时运动数据（步频、距离、配速/速度）。
+- `data:user.hd.workout`：仅在双形态构建中以运动扩展形式运行时读取实时运动数据（步频、距离、配速/速度）；商店版 Mini Program 不申请该权限。
 - `data:user.hd.step`：独立小程序模式下读取计步器，用于估算步频。
 - `device:os.geolocation`：独立小程序模式下读取 GPS 位置，用于估算配速（仅在应用打开时）。
 - `data:os.device.info`：读取屏幕形状与尺寸，用于适配圆屏与方形屏。

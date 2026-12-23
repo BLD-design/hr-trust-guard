@@ -3,6 +3,8 @@
 > 目的：为 HR Trust Guard（Zepp OS Workout Extension）建立科学依据、界定产品主张的边界、评估专利风险、指导 UI 文案。
 > 方法：检索并核对了用户提供的 16 条文献/专利；标注「已验证」= 找到原文/摘要；「未验证」= 未能定位原文。警惕把「生理性 CLS」误当成「传感器错误」。
 
+> **历史说明（2026-12-06）**：本文是立项初期的文献综述与设计建议；文中涉及具体算法实现的部分（尤其"对产品/算法的 3 条直接改进"）反映当时的早期方案，已按 2026-12-08 的更正注标注；现行算法、状态与阈值以 README.md 的 Detection approach 与代码 CFG 为准。
+
 ## 一句话结论
 
 **「心率 ≈ 步频」既可能是传感器踏频锁（错误），也可能是生理性的心脏-运动同步（CLS，真实心率）。** 我们的产品必须把输出设计成「疑似 + 建议核对」，而不是断言心率错误。这正是 HCI 文献（CHI 2025 ambiguity、JMIR trust、arXiv data-expectation gap）强调的方向。
@@ -47,8 +49,8 @@
 
 ## 对产品/算法的 3 条直接改进
 
-1. **文案降级（重要）**：把 "CADENCE LOCK"（断言）改为 "POSSIBLE CADENCE LOCK" + "verify with pulse"。同时在 UI 增加一行「手动核对：摸颈动脉 15 秒」提示（锁频时显示）。
-2. **区分漂移与锁频**：算法只用 `|HR − cadence| ≤ 3` 的持续性，不把 HR 上升本身当信号；reliability 只统计贴近占比。（当前实现已符合，需在文档写明。）
+1. **文案降级（重要）**：把 "CADENCE LOCK"（断言）改为 "POSSIBLE CADENCE LOCK" + "verify with pulse"。同时在 UI 增加一行「手动核对：摸颈动脉 15 秒」提示（锁频时显示）。（2026-12-08 注：现版文案为 CHECK PULSE / HR MAY BE WRONG，SUSPECT 提示 `verify 15s`；已放弃 CADENCE LOCK 的断言。）
+2. **区分漂移与锁频**：算法只用 `|HR − cadence| ≤ 3` 的持续性，不把 HR 上升本身当信号；reliability 只统计贴近占比。（2026-12-08 注：此条描述的是 v0.5 旧方案，已被 v0.8+ 的绝对差/心率/配速/斜率/锁存状态机取代；现行见 README。当前 reliability = 100 − 4×(18−|HR−cadence|)，仅在 LOCK 强制 0%。）
 3. **CLS 混淆的处理**：既然 CLS 时 HR≈步频且可能持续，**建议增加第二证据**：
    - 若同时满足「HR 与步频贴近」+「HR 随步频变化而变化」+「配速/体感与 HR 明显不匹配」→ 提高报警等级；
    - 否则只提示「可能」；并提供「手动核对」入口，让跑者用脉搏确认真伪。
@@ -64,7 +66,7 @@
 
 1. **把具体失效模式（踏频锁）转化为面向跑者的行为信号**；
 2. **不追求判定真值**，而是给出概率性提示 + 手动核对入口 + 体感切换建议；
-3. **跑后 Reliability 作为"信任校准"工具**，补足可观测性缺口。
+3. **跑后 Reliability 作为"信任校准"工具**，补足可观测性缺口。（未实现；当前为实时 Reliability，v1.0.5 在冷却期显示恢复观察）
 
 提交材料应明确写："We do not claim to recover the true heart rate. We surface a trust signal at the moment of decision." 并主动引用 CLS 文献解释为何输出必须是概率性提示。
 

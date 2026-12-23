@@ -1,5 +1,7 @@
 # Beta testing (dev preview)
 
+> Note: this page describes the **dual-form build** (`heartguard/`: Workout Extension + page) dev preview, not the App Store build. The store installs the standalone Mini Program (`heartguard-mini/`). Status (2026-12-23): v1.0.4 live; v1.0.5 in preparation.
+
 HR Trust Guard is a Workout Extension. To try it on a real watch without a store release:
 
 1. On the phone: Zepp App -> Profile -> Settings -> About -> tap the Zepp icon 7 times -> Developer Mode.

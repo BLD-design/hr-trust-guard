@@ -21,14 +21,14 @@ Optical heart rate can lock onto your cadence — especially in the cold. The wa
 
 HR Trust Guard is a Zepp OS app for runners. It does not try to correct your heart rate. Instead, it gives you a clear trust signal:
 
-• Live heart rate, cadence and the gap between heart rate and pace
+• Live heart rate, cadence and pace
 • Detects when heart rate keeps mirroring cadence while pace says otherwise
 • Raises a strong vibration and shows "HR MAY BE WRONG" — switch to effort
-• Hides the heart-rate number while the signal is active, so you stop chasing it
-• Locks the alert for at least 3 minutes, so the signal does not flicker
-• Shows a Reliability score and lock duration after the run
+• Hides the heart-rate number while HR MAY BE WRONG is active, so you stop chasing it
+• Locks the alert for at least 2 minutes, so the signal does not flicker
+• Shows a live Reliability estimate and lock timer while you run
 
-When a running workout is active, the same signal is available as a Workout Extension inside the native Workout app (on supported devices). When opened on its own, it replays a real winter run (clearly labelled DEMO) so you can see how the states work.
+The store build is the standalone Mini Program. A separate dual-form build (Workout Extension + Mini Program, Cheetah Pro preview) is available from the open-source repository. In the standalone app, a demo replay of a real winter run (clearly labelled DEMO) shows how the states work.
 
 Not a medical device. Does not correct or replace heart-rate measurement.
 
@@ -38,8 +38,10 @@ Source code: https://github.com/BLD-design/hr-trust-guard
 **Permissions**
 
 ```
-Heart rate (read sensor while running)
-Workout data (cadence, distance, pace)
+Heart rate (data:user.hd.heart_rate) — read the optical sensor while running
+Step count (data:user.hd.step) — estimate cadence while running
+Location (device:os.geolocation) — GPS position to estimate pace while running
+Device information (data:os.device.info) — screen size and shape, to adapt the layout
 ```
 
 **SDK included**
@@ -51,7 +53,7 @@ None
 **Category**
 
 ```
-Workout Extension (selected automatically by the console)
+Per Zepp console (standalone Mini Program, not a Workout Extension)
 ```
 
 ## 中文
@@ -75,14 +77,14 @@ HR Trust Guard
 
 HR Trust Guard 是一款面向跑者的 Zepp OS 应用。它不试图修正你的心率，而是给你一个清晰的信任信号：
 
-• 实时显示心率、步频，以及心率与配速之间的偏差
+• 实时显示心率、步频与配速
 • 当心率持续贴近步频、而配速不支持这个心率时发出提醒
 • 强震动 + 屏幕显示 "HR MAY BE WRONG"，提示切换到体感
-• 警告期间隐藏心率数字，避免你继续盯着它
-• 警告至少锁定 3 分钟，不会来回闪烁
-• 跑后显示 Reliability 分数与锁定持续时间
+• 在 HR MAY BE WRONG 期间隐藏心率数字，避免你继续盯着它
+• 警告至少锁定 2 分钟，不会来回闪烁
+• 运行中实时显示 Reliability 可信度估计与锁定计时
 
-在运动模式下，同一信号会以 Workout Extension 形式出现在手表自带运动 App 中（支持的设备）；单独打开应用时，会回放一次真实冬跑（明确标注 DEMO），方便体验各个状态。
+商店版为独立 Mini Program。另有双形态构建（Workout Extension + Mini Program，Cheetah Pro 预览版）可在开源仓库获取。独立应用内回放一次真实冬跑（明确标注 DEMO），方便体验各个状态。
 
 非医疗设备，不校正、不替代心率测量。
 
@@ -92,8 +94,10 @@ HR Trust Guard 是一款面向跑者的 Zepp OS 应用。它不试图修正你�
 **权限说明**
 
 ```
-心率：运动时读取光学心率传感器
-运动数据：步频、距离、配速
+心率（data:user.hd.heart_rate）：运动时读取光学心率传感器
+计步（data:user.hd.step）：运动时读取步数，用于估算步频
+位置（device:os.geolocation）：读取 GPS 位置，用于估算配速
+设备信息（data:os.device.info）：读取屏幕尺寸与形状，用于适配界面
 ```
 
 **是否包含 SDK**

@@ -1,5 +1,7 @@
 # 真机测试清单（v0.7.0 融合版 · 2026-12-07 起）
 
+> **历史文档（v0.7.0 时期，2026-12-07）**：文中状态名（HR CHECK / HR DRIFT / CADENCE LOCK）、ρ/刚性规则与「每 10–15 分钟」脉搏间隔均为旧方案，不代表现行算法；现行阈值/状态机见 README.md 的 Detection approach 与代码 CFG（v1.0.5）。
+
 ## 安装
 扫 `zeppos/docs/preview_v070_qr.png`（0.7.0，Cheetah Pro，12-13 过期），装前删旧版。
 

@@ -22,8 +22,10 @@ mirroring cadence while pace says otherwise, confirms the pattern for 10–15 se
 clear signal: the heart-rate number disappears, one strong vibration fires, and the screen says
 *HR MAY BE WRONG — switch to effort*. The alert stays for at least two minutes and does not flicker.
 
-It runs as a Workout Extension during a workout (screen can be off) and as a standalone Mini Program
-with a demo replay of a real winter run.
+The App Store build is a standalone Mini Program with a demo replay of a real winter run. A separate
+dual-form build — Workout Extension inside the native Workout app (screen can be off) plus a Mini
+Program page — is available from the open-source repository as a Cheetah Pro preview; it is not part
+of the store package.
 
 Not a medical device.
 
@@ -31,18 +33,19 @@ Not a medical device.
 
 | | |
 |---|---|
-| Platform | Zepp OS (Workout Extension + Mini Program) |
-| Devices verified | Amazfit Cheetah Pro (round), Cheetah Square (square), Bip 6 (square) |
-| Languages | English, Simplified Chinese |
+| Platform | Zepp OS — App Store build: standalone Mini Program; separate dual-form build: Workout Extension + Mini Program page (Cheetah Pro preview) |
+| Devices verified | Amazfit Cheetah Pro (round; field-tested); Balance 3 (test preview QR / walkthrough). Cheetah Square and Bip 6 appear only in early v0.9 records and were not re-verified for v1.0.4. |
+| Languages | English + Simplified Chinese (standalone app and dual-form page; extension widget localisation added in v1.0.5, English fallback if locale resources are unavailable; v1.0.5 in preparation) |
 | Data | On-device only: no account, no network, no SDK, no collection |
-| Field calibration | 3 labelled winter runs with manual pulse checks (2026-12-06/07/08) |
-| Status | v1.0.0 submitted to the Zepp App Store (under review) |
+| Field calibration | 4 labelled winter runs (2026-12-06/07/08/09; 23 manual pulse points, ~3–7 min apart) + per-km manual checks in five later runs (12-17 to 12-22); author-measured, single subject, not independently validated |
+| Validation | v1.0.4 replay on the 23 labels: 7 TP / 3 FN / 2 FP / 11 TN (point-level, extension only; not independent validation) |
+| Status | v1.0.4 live on the Zepp App Store (approved 2026-12-23); v1.0.5 in preparation |
 
 ## Links
 
 - Source code: https://github.com/BLD-design/hr-trust-guard
 - Demo asset (real run replay GIF): `store/demo-webp/HR-Trust-Guard-demo.gif`
-- Screenshots: `store/screenshots/` (round), `store/screenshots-square/` (square)
+- Screenshots: `store/screenshots/` (round), `store/screenshots-square/` (square) — these files are from pre-v1.0.4 builds; a DEMO re-capture is pending
 - Store listing copy: `store/store-listing.md`
 
 ## Contact

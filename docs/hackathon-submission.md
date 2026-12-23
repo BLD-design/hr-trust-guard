@@ -5,6 +5,9 @@ Category: **Pro Sports & Outdoor**
 Deadline: **2027-01-15** (Pacific Time)
 Results: **2027-01-31**
 
+> 状态更新：2026-12-23。商店 **v1.0.4（code 37）已通过审核并上架**；**v1.0.5（code 38）正在工作区准备，尚未提交**。
+> 原上传的 v1.0.4 预览二维码已于 **2026-12-22 22:08 过期**，需在 2027-01-05 前后重新生成并上传；不要把它当成当前有效。
+
 ## Judging criteria
 
 | Criterion | Weight |
@@ -20,33 +23,38 @@ Results: **2027-01-31**
 |---|---|---|
 | 应用简介 (English) | `store/portal/应用简介-EN.txt` | copy into portal |
 | 应用简介 (中文) | `store/portal/应用简介-中文.txt` | copy into portal |
+| 详细描述 (EN + 中文) | `docs/portal-description.md` | copy into portal（2026-12-23 已按现行事实更正；门户是否已同步尚未核实） |
 | 应用图标 | `store/icon-240.png` | upload |
-| 截图 1 | `store/portal/截图1-首页.png` (480×480) | upload |
-| 截图 2 | `store/portal/截图2-锁定.png` (480×480) | upload |
-| 应用演示 (optional) | `store/demo-webp/HR-Trust-Guard-demo.gif` | upload now; optionally replace with the filmed video later |
-| 二维码 | regenerate in early January (7-day expiry) | **pending** |
+| 截图 1 | `store/portal/截图1-首页.png` (480×480) | **待刷新**：现图为 12-08 旧构建（旧 footer），需用 v1.0.4 DEMO 重拍后替换 |
+| 截图 2 | `store/portal/截图2-锁定.png` (480×480) | **待刷新**：同上 |
+| 应用演示 (optional) | `docs/video/HR-Trust-Guard-final.mp4` (41 s, 6.6 MB; Desktop `HR Trust Guard — Official Demo.mp4`) | 2026-12-18 已上传 41 s 最终配音版（按 12-18 记录；原文件名 `HR Trust Guard — Official Demo.mp4`） |
+| 二维码 | regenerate around 2027-01-05 (7-day expiry) | **待重新生成并上传**：上一版 v1.0.4 预览二维码已于 2026-12-22 22:08 过期；计划 2027-01-05 重新生成上传 |
 
-## Why the QR is deferred
+## QR status
 
-The Zepp preview QR expires in about 7 days. Submitting it now would mean it is expired by judging
-time. Plan: regenerate a fresh `Amazfit Balance 3` QR around **2027-01-05–01-08**, capture the CLI
-output screenshot (expiry + app name/version + supported devices) and upload it before the deadline.
+The Zepp preview QR expires in about 7 days. The previously uploaded v1.0.4 QR expired on
+**2026-12-22 22:08** and is no longer valid. Plan: regenerate a fresh `Amazfit Balance 3` QR around
+**2027-01-05**, capture the CLI output screenshot (expiry + app name/version + supported devices) and
+upload it before the deadline. Until then the QR field is **pending re-upload**, not "uploaded and valid".
 
-## After the store release
+## Store and release status (as of 2026-12-23)
 
-- The portal says the entry switches to "已上架" automatically once the store listing is live.
-- "Only apps released during the hackathon can take part" — the v1.0.0 store submission on
-  2026-12-08 satisfies the release requirement once approved.
-- Add the store link to README, the portal description and the demo video.
+- Store v1.0.0 was submitted on 2026-12-08 and went live (recorded as 2026-12-12); it has been superseded.
+- Store **v1.0.4 (code 37)** was submitted on 2026-12-18, approved on **2026-12-23**, and is live on the Zepp App Store.
+- **v1.0.5 (code 38)** is in preparation in this workspace and has not been submitted.
+- The portal says the entry switches to "已上架" automatically once the store listing is live; check the portal entry manually if the store link is not shown.
+- "Only apps released during the hackathon can take part" — the v1.0.0 store submission on 2026-12-08 (and the live v1.0.4 update) satisfies the release requirement.
 
-## Pre-submission checklist
+## Status checklist (as of 2026-12-23)
 
-- [x] App submitted to the Zepp App Store (v1.0.0, 2026-12-08)
-- [x] Source code public: https://github.com/BLD-design/hr-trust-guard
+- [x] App submitted to the Zepp App Store — v1.0.0 on 2026-12-08; v1.0.4 (code 37) approved and live on 2026-12-23
+- [x] Source code public: https://github.com/BLD-design/hr-trust-guard (v1.0.4 tag pushed 2026-12-23)
 - [x] Demo asset (real run replay GIF, ≤20 MB)
-- [x] Round + square screen previews
-- [x] English + Chinese descriptions
+- [x] Demo video uploaded 2026-12-18 (41 s final voiced cut, `docs/video/HR-Trust-Guard-final.mp4`, uploaded as `HR Trust Guard — Official Demo.mp4`) — per 12-18 record
+- [x] Round + square screen previews available (the store/portal screenshot files still need a v1.0.4 DEMO re-capture)
+- [x] English + Chinese descriptions (text in this repo updated 2026-12-23; portal sync not verified)
 - [x] Press kit (`docs/press-kit.md`)
-- [ ] Store review approved
-- [ ] Final Balance 3 QR uploaded (early January)
-- [ ] Optional: filmed demo video replaces the GIF
+- [x] Store review approved (v1.0.0; v1.0.4 approved 2026-12-23)
+- [ ] Final Balance 3 QR regenerated and uploaded around 2027-01-05 (previous v1.0.4 QR expired 2026-12-22 22:08)
+- [ ] Refresh store/portal screenshots from the v1.0.4 DEMO build (current files are from 12-07/12-08)
+- [ ] v1.0.5 (code 38) submission — in preparation, not submitted
