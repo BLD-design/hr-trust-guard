@@ -30,8 +30,8 @@ Version 1.0.5 (code 38)
 
 ## Package
 
-- `heartguard-mini/dist/1139729-HR_Trust_Guard-1.0.5-20261223192628.zab` (377,558 bytes, code 38)
-- Build source: `heartguard-mini/` (standalone Mini Program, store package). Dual-form build (preview only, Cheetah Pro): `heartguard/dist/1139729-HR_Trust_Guard-1.0.5-20261223192637.zab` (code 38, extType workout).
+- `heartguard-mini/dist/1139729-HR_Trust_Guard-1.0.5-20261223193047.zab` (377,561 bytes, code 38)
+- Build source: `heartguard-mini/` (standalone Mini Program, store package). Dual-form build (preview only, Cheetah Pro): `heartguard/dist/1139729-HR_Trust_Guard-1.0.5-20261223193056.zab` (504,318 bytes, code 38, extType workout).
 
 ## Store upgrade note — English (196 chars, ≤200)
 
